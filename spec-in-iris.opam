@@ -1,0 +1,19 @@
+opam-version: "2.0"
+name: "spec-in-iris"
+license: "BSD-3-Clause"
+maintainer: "Andrew Lee"
+authors: "Andrew Lee"
+synopsis: "Continuation-passing specifications embedded in Iris"
+homepage: "https://github.com/dltjrgh/spec-in-iris"
+bug-reports: "https://github.com/dltjrgh/spec-in-iris/issues"
+dev-repo: "git+https://github.com/dltjrgh/spec-in-iris.git"
+version: "dev"
+
+# These exact versions form the semantic baseline for the development.
+depends: [
+  "coq" {= "9.0.0"}
+  "coq-iris" {= "dev.2025-07-17.3.adf6beba"}
+]
+
+build: [make "-j%{jobs}%"]
+install: [make "install"]
