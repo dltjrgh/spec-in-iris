@@ -21,17 +21,22 @@ Section spec_proofmode.
   Qed.
 
   Global Instance into_wand_has_spec_require
+      (p : bool)
       (st : stuckness) (E : coPset)
       (e : expr Λ)
       (P : iProp Σ)
       (S : @spec Λ Σ) :
-    IntoWand false false
+    IntoWand p false
       (has_spec st E e (require P S))
       P
       (has_spec st E e S).
   Proof.
-    rewrite /IntoWand /= has_spec_require_iff.
-    done.
+    destruct p.
+    - rewrite /IntoWand /= has_spec_require_iff.
+      iIntros "#Hspec HP".
+      iApply ("Hspec" with "HP").
+    - rewrite /IntoWand /= has_spec_require_iff.
+      done.
   Qed.
 
   Global Instance from_assumption_has_spec_ensure
