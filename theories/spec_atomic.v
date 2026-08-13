@@ -3,7 +3,8 @@ From iris.bi Require Import telescopes.
 From iris.proofmode Require Import proofmode.
 From spec_in_iris Require Import
   spec_core
-  spec_monotone.
+  spec_monotone
+  spec_refinement.
 
 Local Open Scope bi_scope.
 
@@ -66,6 +67,63 @@ Section spec_atomic.
       iApply ("HK" $! z with "HPOST").
   Qed.
 
+  Lemma spec_atomic_mask_refines
+      (E1 E2 : coPset)
+      (α : TA → iProp Σ)
+      (β : TA → TB → iProp Σ)
+      (POST : TA → TB → TP → option (iProp Σ))
+      (f : TA → TB → TP → val Λ)
+      (HE : E1 ⊆ E2) :
+    spec_refines
+      (spec_atomic E1 α β POST f)
+      (spec_atomic E2 α β POST f).
+  Proof.
+    intros Φ.
+    rewrite /spec_atomic /=.
+    iIntros "HAU".
+    iApply atomic_update_mask_weaken; last iExact "HAU".
+    set_solver.
+  Qed.
+
+  Lemma has_spec_atomic_mask_weaken
+      (e : expr Λ)
+      (E1 E2 : coPset)
+      (α : TA → iProp Σ)
+      (β : TA → TB → iProp Σ)
+      (POST : TA → TB → TP → option (iProp Σ))
+      (f : TA → TB → TP → val Λ)
+      (HE : E1 ⊆ E2) :
+    has_spec NotStuck ⊤ e
+      (spec_atomic E1 α β POST f)
+    ⊢
+    has_spec NotStuck ⊤ e
+      (spec_atomic E2 α β POST f).
+  Proof.
+    apply has_spec_refines.
+    apply spec_atomic_mask_refines.
+    exact HE.
+  Qed.
+
+  Lemma atomic_wp_mask_weaken_via_has_spec
+      (e : expr Λ)
+      (E1 E2 : coPset)
+      (α : TA → iProp Σ)
+      (β : TA → TB → iProp Σ)
+      (POST : TA → TB → TP → option (iProp Σ))
+      (f : TA → TB → TP → val Λ)
+      (HE : E1 ⊆ E2) :
+    atomic_wp e E1 α β POST f
+    ⊢
+    atomic_wp e E2 α β POST f.
+  Proof.
+    rewrite -!has_spec_atomic_iff.
+    apply has_spec_atomic_mask_weaken.
+    exact HE.
+  Qed.
+
   Print Assumptions has_spec_atomic_iff.
   Print Assumptions spec_atomic_spec_mono.
+  Print Assumptions spec_atomic_mask_refines.
+  Print Assumptions has_spec_atomic_mask_weaken.
+  Print Assumptions atomic_wp_mask_weaken_via_has_spec.
 End spec_atomic.
