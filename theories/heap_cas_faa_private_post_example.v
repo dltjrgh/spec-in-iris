@@ -5,10 +5,14 @@ From iris.bi Require Import telescopes.
 From spec_in_iris Require Import
   spec_core
   spec_atomic
+  spec_refinement
+  spec_bind
+  spec_atomic_bind
   spec_monotone
   spec_judgment
   spec_structural
   spec_tactics
+  heap_faa_atomic_example
   heap_cas_faa_atomic_example.
 
 Import spec_in_iris.spec_dsl.
@@ -56,6 +60,51 @@ Section heap_cas_faa_private_post_example.
     spec_core.require
       (p ↦ #())
       (heap_cas_faa_receipt_atomic_spec E l p k).
+
+  Lemma heap_cas_faa_receipt_spec_via_bind_refines
+      (E : coPset)
+      (l p : loc)
+      (k : Z) :
+    spec_refines
+      (spec_bind
+         (heap_faa_atomic_spec E l k)
+         (λ v,
+            spec_core.require
+              (p ↦ #())
+              (spec_core.ensure
+                (λ r,
+                   ⌜r = v⌝ ∗
+                   p ↦ v))))
+      (heap_cas_faa_receipt_spec E l p k).
+  Proof.
+    unfold
+      heap_faa_atomic_spec,
+      heap_cas_faa_receipt_spec,
+      heap_cas_faa_receipt_atomic_spec.
+
+    eapply
+      (spec_bind_atomic_suffix_refines
+         (TA := [tele n : Z])
+         (TB := [tele])
+         (TP := [tele])
+         E
+         (tele_app
+            (λ n : Z,
+               l ↦ #n))
+         (tele_app
+            (λ n : Z,
+               tele_app
+                 (l ↦ #(n + k))))
+         (tele_app
+            (λ n : Z,
+               tele_app
+                 (tele_app #n)))
+         (p ↦ #())
+         (λ v,
+            p ↦ v)
+         (λ v,
+            v)).
+  Qed.
 
   Lemma heap_cas_faa_receipt_spec_iff
       (E : coPset)
@@ -158,6 +207,7 @@ Section heap_cas_faa_private_post_example.
   Qed.
 
   Print Assumptions heap_cas_faa_receipt_spec_iff.
+  Print Assumptions heap_cas_faa_receipt_spec_via_bind_refines.
   Print Assumptions heap_cas_faa_receipt_judgment.
   Print Assumptions wp_heap_cas_faa_receipt_client.
   Print Assumptions heap_cas_faa_receipt_spec_mono.
