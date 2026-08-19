@@ -4,11 +4,18 @@ From iris.proofmode Require Import proofmode.
 From spec_in_iris.spec Require Export spec.
 From spec_in_iris.prelude Require Import options.
 
-Local Open Scope bi_scope.
 
 Section has_spec_core.
   Context {Λ : language}.
   Context `{!irisGS Λ Σ}.
+  Implicit Types S T U : spec Λ Σ.
+  Implicit Types k : val Λ → spec Λ Σ.
+  Implicit Types P R : iProp Σ.
+  (** [Φ] and [Ψ] are CPS continuations; [Q] is a user postcondition. *)
+  Implicit Types Φ Ψ Q : val Λ → iProp Σ.
+  Implicit Types e : expr Λ.
+  Implicit Types s : stuckness.
+  Implicit Types E : coPset.
 
   Definition has_spec
       (s : stuckness) (E : coPset)
@@ -160,7 +167,7 @@ Section has_spec_refinement.
       (s : stuckness) (E : coPset)
       (e : expr Λ)
       (S T : spec Λ Σ)
-      (HST : spec_refines S T) :
+      (HST : S ⊑ T) :
     has_spec s E e S
       ⊢
     has_spec s E e T.
@@ -171,6 +178,15 @@ Section has_spec_refinement.
     iApply (HST Φ).
     iExact "HT".
   Qed.
+
+  Global Instance has_spec_mono' s E e :
+    Proper ((⊑) ==> (⊢)) (has_spec s E e).
+  Proof.
+    intros S T HST.
+    apply has_spec_mono.
+    exact HST.
+  Qed.
+
   Lemma has_spec_consequence
       (s : stuckness) (E : coPset)
       (e : expr Λ)
@@ -274,30 +290,21 @@ Section has_spec_branch.
         iDestruct (has_spec_require with "H") as "H".
         iDestruct ("H" with "HR") as "H".
         iDestruct (has_spec_if with "H") as "H".
-        destruct (cond x).
-        + iDestruct (has_spec_require with "H") as "H".
-          iIntros "HP".
-          iDestruct ("H" with "HP") as "H".
-          iDestruct (has_spec_ensure with "H") as "H".
-          iExact "H".
-        + iDestruct (has_spec_require with "H") as "H".
-          iIntros "HP".
-          iDestruct ("H" with "HP") as "H".
-          iDestruct (has_spec_ensure with "H") as "H".
+        destruct (cond x);
+          iDestruct (has_spec_require with "H") as "H";
+          iIntros "HP";
+          iDestruct ("H" with "HP") as "H";
+          iDestruct (has_spec_ensure with "H") as "H";
           iExact "H".
       - iIntros "H" (x) "HA".
         rewrite has_spec_require.
         iIntros "HR".
         iDestruct ("H" $! x with "HA HR") as "H".
         rewrite has_spec_if.
-        destruct (cond x).
-        + rewrite has_spec_require.
-          iIntros "HP".
-          rewrite has_spec_ensure.
-          iApply ("H" with "HP").
-        + rewrite has_spec_require.
-          iIntros "HP".
-          rewrite has_spec_ensure.
+        destruct (cond x);
+          rewrite has_spec_require;
+          iIntros "HP";
+          rewrite has_spec_ensure;
           iApply ("H" with "HP").
     Qed.
 
@@ -394,18 +401,13 @@ Section has_spec_bind.
 End has_spec_bind.
 
 Section has_spec_equivalence.
-  Context {Λ : language} {Σ : gFunctors}.
-  Lemma has_spec_proper
-      `{!irisGS Λ Σ}
-      (s : stuckness) (E : coPset)
-      (e : expr Λ)
-      (S T : spec Λ Σ)
-      (HST : spec_equiv S T) :
-    has_spec s E e S
-      ⊣⊢
-    has_spec s E e T.
+  Context {Λ : language}.
+  Context `{!irisGS Λ Σ}.
+
+  Global Instance has_spec_proper s E e :
+    Proper ((≡) ==> (⊣⊢)) (has_spec s E e).
   Proof.
-    destruct HST as [HST HTS].
+    intros S T [HST HTS].
     iSplit.
     - iIntros "HS".
       iApply (has_spec_mono with "HS").
@@ -475,7 +477,7 @@ Section has_spec_frame.
     rewrite /has_spec /spec_frame /=.
     iIntros "Hspec" (Φ) "[HR HS]".
     iApply (wp_frame_wand with "HR").
-    iApply ("Hspec" $! (λ v, R -∗ Φ v)).
+    iApply ("Hspec" $! (λ v, (R -∗ Φ v)%I)).
     iExact "HS".
   Qed.
   Lemma has_spec_require_ensure_frame
@@ -487,8 +489,8 @@ Section has_spec_frame.
          (spec_require P (spec_ensure Q))
        -∗
        has_spec s E e
-         (spec_require (P ∗ R)
-           (spec_ensure (λ v, Q v ∗ R))).
+         (spec_require (P ∗ R)%I
+           (spec_ensure (λ v, (Q v ∗ R)%I))).
   Proof.
     iIntros "Hspec".
     iPoseProof
@@ -515,7 +517,7 @@ Section has_spec_frame.
   Proof.
     iIntros "Htriple".
     iApply (has_spec_require_ensure
-      s E e (P ∗ R) (λ v, Q v ∗ R)).
+      s E e (P ∗ R)%I (λ v, (Q v ∗ R)%I)).
     iApply (has_spec_require_ensure_frame
       s E e P R Q).
     iApply (has_spec_require_ensure
@@ -536,7 +538,7 @@ Section spec_pure.
       (n : nat)
       (e1 e2 : expr Λ)
       (S : spec Λ Σ)
-      (Hexec : PureExec φ n e1 e2)
+      `{!PureExec φ n e1 e2}
       (Hφ : φ) :
     ⊢ has_spec s E e2 S -∗
       has_spec s E e1 S.
@@ -546,7 +548,7 @@ Section spec_pure.
     iApply
       (wp_pure_step_later
          s E e1 e2 φ n Φ
-         Hexec Hφ).
+         _ Hφ).
     iNext n.
     iIntros "_".
     iApply ("Hspec" $! Φ with "HS").
@@ -560,7 +562,7 @@ Section spec_pure.
       (n : nat)
       (e : expr Λ)
       (v : val Λ)
-      (Hexec : PureExec φ n e (of_val v))
+      `{!PureExec φ n e (of_val v)}
       (Hφ : φ) :
     ⊢ has_spec s E e (spec_ret v).
   Proof.
@@ -569,7 +571,7 @@ Section spec_pure.
          s E φ n
          e (of_val v)
          (spec_ret v)
-         Hexec Hφ).
+         Hφ).
     iApply has_spec_of_val.
   Qed.
 
@@ -581,7 +583,7 @@ Section spec_pure.
       (n : nat)
       (e1 e2 : expr Λ)
       (Φ : val Λ → iProp Σ)
-      (Hexec : PureExec φ n e1 e2)
+      `{!PureExec φ n e1 e2}
       (Hφ : φ) :
     WP e2 @ s; E {{ Φ }}
       ⊢
@@ -592,7 +594,7 @@ Section spec_pure.
       (has_spec_pure
          s E φ n e1 e2
          (spec_ensure Φ)
-         Hexec Hφ).
+         Hφ).
   Qed.
 
 End spec_pure.

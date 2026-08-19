@@ -2,7 +2,6 @@ From iris.heap_lang Require Import lang proofmode notation.
 From spec_in_iris.spec Require Import atomic proofmode notation.
 From spec_in_iris.prelude Require Import options.
 
-Local Open Scope bi_scope.
 
 Section heap_store_example.
   Context `{!heapGS Σ}.
@@ -14,8 +13,7 @@ Section heap_store_example.
       (λ old : val,
          spec_require (l ↦ old)
            (spec_ensure
-              (λ r,
-                 ⌜r = #()⌝ ∗ l ↦ w))).
+              (λ r, (⌜r = #()⌝ ∗ l ↦ w)%I))).
 
   Lemma has_spec_heap_store
       (s : stuckness)
@@ -84,7 +82,7 @@ Section heap_store_example.
          s E (#l <- w)
          (l ↦ old)
          R
-         (λ r, ⌜r = #()⌝ ∗ l ↦ w)
+         (λ r, (⌜r = #()⌝ ∗ l ↦ w)%I)
          with "Hstore")
       as "Hstore".
 

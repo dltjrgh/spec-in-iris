@@ -7,7 +7,6 @@ From spec_in_iris Require Import heap_faa_atomic_example heap_cas_faa_atomic_exa
 From spec_in_iris.prelude Require Import options.
 
 Import spec_in_iris.spec.notation.
-Local Open Scope bi_scope.
 
 Section heap_cas_faa_private_witness_example.
   Context `{!heapGS Σ}.
@@ -28,17 +27,17 @@ Section heap_cas_faa_private_witness_example.
       E
       (tele_app
          (λ n : Z,
-            l ↦ #n))
+            (l ↦ #n)%I))
       (tele_app
          (λ n : Z,
             tele_app
-              (l ↦ #(n + k))))
+              ((l ↦ #(n + k))%I)))
       (tele_app
          (λ n : Z,
             tele_app
               (tele_app
                  (λ p : loc,
-                    Some (p ↦ #n)))))
+                    Some ((p ↦ #n)%I)))))
       (tele_app
          (λ _ : Z,
             tele_app
@@ -62,17 +61,17 @@ Section heap_cas_faa_private_witness_example.
       E
       (tele_app
          (λ n : Z,
-            l ↦ #n))
+            (l ↦ #n)%I))
       (tele_app
          (λ n : Z,
             tele_app
-              (l ↦ #(n + k))))
+              ((l ↦ #(n + k))%I)))
       (tele_app
          (λ n : Z,
             tele_app
               (tele_app
                  (λ p : loc,
-                    Some (p ↦ #n)))))
+                    Some ((p ↦ #n)%I)))))
       (tele_app
          (λ _ : Z,
             tele_app
@@ -87,10 +86,7 @@ Section heap_cas_faa_private_witness_example.
   Definition heap_alloc_receipt_suffix_spec
       (v : heap_lang.val) : spec heap_lang Σ :=
     spec_ensure
-      (λ r,
-         ∃ p : loc,
-           ⌜r = #p⌝ ∗
-           p ↦ v).
+      (λ r, (∃ p : loc, ⌜r = #p⌝ ∗ (p ↦ v)%I)%I).
 
   Lemma heap_alloc_receipt_suffix_judgment
       (v : heap_lang.val) :
@@ -121,9 +117,8 @@ Section heap_cas_faa_private_witness_example.
       (E : coPset)
       (l : loc)
       (k : Z) :
-    spec_refines
-      (heap_cas_faa_alloc_receipt_bind_spec E l k)
-      (heap_cas_faa_alloc_receipt_spec E l k).
+    heap_cas_faa_alloc_receipt_bind_spec E l k
+    ⊑ heap_cas_faa_alloc_receipt_spec E l k.
   Proof.
     intros Φ.
     rewrite
@@ -189,14 +184,14 @@ Section heap_cas_faa_private_witness_example.
       (E : coPset)
       (l : loc)
       (n k : Z) :
-    l ↦ #n
+    (l ↦ #n)%I
     ⊢
     WP heap_cas_faa_alloc_receipt l k
       {{ r,
          ∃ p : loc,
            ⌜r = #p⌝ ∗
-           l ↦ #(n + k) ∗
-           p ↦ #n }}.
+           (l ↦ #(n + k))%I ∗
+           (p ↦ #n)%I }}.
   Proof.
     iIntros "Hl".
 

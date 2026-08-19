@@ -5,7 +5,6 @@ From iris.proofmode Require Import proofmode.
 From spec_in_iris.spec Require Export rules.
 From spec_in_iris.prelude Require Import options.
 
-Local Open Scope bi_scope.
 
 Section spec_atomic.
   Context {Λ : language}.
@@ -24,8 +23,7 @@ Section spec_atomic.
         (⊤ ∖ E) ∅
         α β
         (λ.. x y,
-          ∀.. z,
-            POST x y z -∗? Φ (f x y z))).
+          (∀.. z, POST x y z -∗? Φ (f x y z))%I)).
 
   Lemma has_spec_atomic
       (e : expr Λ)
@@ -50,7 +48,6 @@ Section spec_atomic.
       (f : TA → TB → TP → val Λ) :
     SpecMono (spec_atomic E α β POST f).
   Proof.
-    constructor.
     intros Φ Ψ HΦΨ.
     rewrite /spec_atomic /=.
     iIntros "HAU".
@@ -73,9 +70,7 @@ Section spec_atomic.
       (POST : TA → TB → TP → option (iProp Σ))
       (f : TA → TB → TP → val Λ)
       (HE : E1 ⊆ E2) :
-    spec_refines
-      (spec_atomic E1 α β POST f)
-      (spec_atomic E2 α β POST f).
+    spec_atomic E1 α β POST f ⊑ spec_atomic E2 α β POST f.
   Proof.
     intros Φ.
     rewrite /spec_atomic /=.
@@ -140,26 +135,15 @@ Section spec_atomic_bind.
       (R : iProp Σ)
       (P : val Λ → iProp Σ)
       (g : val Λ → val Λ) :
-    spec_refines
-      (spec_bind
-         (spec_atomic
-            E α β
-            (λ _ _ _,
-               @None (iProp Σ))
-            f)
-         (λ v,
-            spec_require R
-              (spec_ensure
-                (λ r,
-                   ⌜r = g v⌝ ∗
-                   P v))))
-      (spec_require R
-         (spec_atomic
-            E α β
-            (λ x y z,
-               Some (P (f x y z)))
-            (λ x y z,
-               g (f x y z)))).
+    spec_bind
+      (spec_atomic E α β (λ _ _ _, @None (iProp Σ)) f)
+      (λ v,
+        spec_require R
+          (spec_ensure (λ r, (⌜r = g v⌝ ∗ P v)%I)))
+    ⊑ spec_require R
+        (spec_atomic E α β
+          (λ x y z, Some (P (f x y z)))
+          (λ x y z, g (f x y z))).
   Proof.
     intros Φ.
     rewrite
@@ -210,9 +194,7 @@ Section spec_atomic_bind.
             (C (of_val v))
             (spec_require R
                (spec_ensure
-                 (λ r,
-                    ⌜r = g v⌝ ∗
-                    P v)))) -∗
+                 (λ r, (⌜r = g v⌝ ∗ P v)%I)))) -∗
        has_spec NotStuck ⊤
          (C e)
          (spec_require R
@@ -238,3 +220,5 @@ Section spec_atomic_bind.
   Print Assumptions spec_bind_atomic_suffix_refines.
   Print Assumptions has_spec_atomic_suffix_ctx.
 End spec_atomic_bind.
+
+Global Typeclasses Opaque spec_atomic.

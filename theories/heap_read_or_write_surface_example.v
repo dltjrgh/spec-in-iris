@@ -5,7 +5,6 @@ From spec_in_iris.prelude Require Import options.
 
 Import spec_in_iris.spec.notation.
 
-Local Open Scope bi_scope.
 
 Section heap_read_or_write_surface_example.
   Context `{!heapGS Σ}.
@@ -92,9 +91,10 @@ Section heap_read_or_write_surface_example.
          s E (#b) l new $! b with "[]")
       as "Hspec"; first done.
 
-    destruct b.
-    - iApplySpec ("Hspec" $! old with "Hl").
-    - iApplySpec ("Hspec" $! old with "Hl").
+    iSpecialize ("Hspec" $! old with "Hl").
+    iDestruct (has_spec_if with "Hspec") as "Hspec".
+    destruct b; iDestruct (has_spec_ensure with "Hspec") as "Hspec";
+      iExact "Hspec".
   Qed.
 End heap_read_or_write_surface_example.
 

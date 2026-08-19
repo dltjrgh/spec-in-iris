@@ -3,7 +3,6 @@ From spec_in_iris.spec Require Import atomic proofmode notation.
 From spec_in_iris Require Import heap_load_example heap_store_example.
 From spec_in_iris.prelude Require Import options.
 
-Local Open Scope bi_scope.
 
 Section heap_increment_example.
   Context `{!heapGS Σ}.
@@ -66,19 +65,7 @@ Section heap_increment_example.
   Proof.
     rewrite /heap_increment_rhs /heap_increment_rhs_spec.
 
-    change
-      (⊢ has_spec s E
-           (fill [BinOpLCtx PlusOp #1] (! #l))
-           (spec_bind
-              (heap_load_spec l (DfracOwn 1))
-              (λ w, heap_add_one_spec l w))).
-
-    iApply
-      (has_spec_bind_ctx
-         (fill [BinOpLCtx PlusOp #1])
-         s E (! #l)
-         (heap_load_spec l (DfracOwn 1))
-         (λ w, heap_add_one_spec l w)).
+    iSpecBind (fill [BinOpLCtx PlusOp #1]).
 
     - iApply has_spec_heap_load.
 
@@ -102,21 +89,7 @@ Section heap_increment_example.
   Proof.
     rewrite /heap_increment /heap_increment_composed_spec.
 
-    change
-      (⊢ has_spec s E
-           (fill [StoreRCtx #l]
-             (heap_increment_rhs l))
-           (spec_bind
-              (heap_increment_rhs_spec l)
-              (λ w, heap_store_spec l w))).
-
-    iApply
-      (has_spec_bind_ctx
-         (fill [StoreRCtx #l])
-         s E
-         (heap_increment_rhs l)
-         (heap_increment_rhs_spec l)
-         (λ w, heap_store_spec l w)).
+    iSpecBind (fill [StoreRCtx #l]).
 
     - iApply has_spec_heap_increment_rhs.
 
@@ -130,15 +103,11 @@ Section heap_increment_example.
       (λ n : Z,
          spec_require (l ↦ #n)
            (spec_ensure
-              (λ r,
-                 ⌜r = #()⌝ ∗
-                 l ↦ #(n + 1)))).
+              (λ r, (⌜r = #()⌝ ∗ l ↦ #(n + 1))%I))).
 
   Lemma heap_increment_composed_refines
       (l : loc) :
-    spec_refines
-      (heap_increment_composed_spec l)
-      (heap_increment_spec l).
+    heap_increment_composed_spec l ⊑ heap_increment_spec l.
   Proof.
     intros Φ.
     rewrite

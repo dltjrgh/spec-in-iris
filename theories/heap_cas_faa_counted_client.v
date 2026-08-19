@@ -7,7 +7,6 @@ From spec_in_iris Require Import heap_cas_faa_atomic_example.
 From spec_in_iris.prelude Require Import options.
 
 Import spec_in_iris.spec.notation.
-Local Open Scope bi_scope.
 
 Definition completed_count (b : bool) : Z :=
   if b then 1 else 0.

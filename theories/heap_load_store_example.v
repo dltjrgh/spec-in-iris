@@ -3,7 +3,6 @@ From spec_in_iris.spec Require Import atomic proofmode notation.
 From spec_in_iris Require Import heap_load_example heap_store_example.
 From spec_in_iris.prelude Require Import options.
 
-Local Open Scope bi_scope.
 
 Section heap_load_store_example.
   Context `{!heapGS Σ}.
@@ -28,19 +27,7 @@ Section heap_load_store_example.
   Proof.
     rewrite /heap_writeback /heap_writeback_composed_spec.
 
-    change
-      (⊢ has_spec s E
-           (fill [StoreRCtx #l] (! #l))
-           (spec_bind
-              (heap_load_spec l (DfracOwn 1))
-              (λ v, heap_store_spec l v))).
-
-    iApply
-      (has_spec_bind_ctx
-         (fill [StoreRCtx #l])
-         s E (! #l)
-         (heap_load_spec l (DfracOwn 1))
-         (λ v, heap_store_spec l v)).
+    iSpecBind (fill [StoreRCtx #l]).
 
     - iApply has_spec_heap_load.
 
@@ -54,14 +41,11 @@ Section heap_load_store_example.
       (λ v : val,
          spec_require (l ↦ v)
            (spec_ensure
-              (λ r,
-                 ⌜r = #()⌝ ∗ l ↦ v))).
+              (λ r, (⌜r = #()⌝ ∗ l ↦ v)%I))).
 
   Lemma heap_writeback_composed_refines
       (l : loc) :
-    spec_refines
-      (heap_writeback_composed_spec l)
-      (heap_writeback_spec l).
+    heap_writeback_composed_spec l ⊑ heap_writeback_spec l.
   Proof.
     intros Φ.
     rewrite

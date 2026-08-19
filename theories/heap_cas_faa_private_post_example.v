@@ -7,7 +7,6 @@ From spec_in_iris Require Import heap_faa_atomic_example heap_cas_faa_atomic_exa
 From spec_in_iris.prelude Require Import options.
 
 Import spec_in_iris.spec.notation.
-Local Open Scope bi_scope.
 
 Section heap_cas_faa_private_post_example.
   Context `{!heapGS Σ}.
@@ -37,16 +36,16 @@ Section heap_cas_faa_private_post_example.
       E
       (tele_app
          (λ n : Z,
-            l ↦ #n))
+            (l ↦ #n)%I))
       (tele_app
          (λ n : Z,
             tele_app
-              (l ↦ #(n + k))))
+              ((l ↦ #(n + k))%I)))
       (tele_app
          (λ n : Z,
             tele_app
               (tele_app
-                (Some (p ↦ #n)))))
+                (Some ((p ↦ #n)%I)))))
       (tele_app
          (λ n : Z,
             tele_app
@@ -57,24 +56,21 @@ Section heap_cas_faa_private_post_example.
       (l p : loc)
       (k : Z) : spec heap_lang Σ :=
     spec_require
-      (p ↦ #())
+      ((p ↦ #())%I)
       (heap_cas_faa_receipt_atomic_spec E l p k).
 
   Lemma heap_cas_faa_receipt_spec_via_bind_refines
       (E : coPset)
       (l p : loc)
       (k : Z) :
-    spec_refines
-      (spec_bind
+    (spec_bind
          (heap_faa_atomic_spec E l k)
          (λ v,
             spec_require
-              (p ↦ #())
+              ((p ↦ #())%I)
               (spec_ensure
-                (λ r,
-                   ⌜r = v⌝ ∗
-                   p ↦ v))))
-      (heap_cas_faa_receipt_spec E l p k).
+                (λ r, (⌜r = v⌝ ∗ (p ↦ v)%I)%I))))
+    ⊑ heap_cas_faa_receipt_spec E l p k.
   Proof.
     unfold
       heap_faa_atomic_spec,
@@ -89,18 +85,18 @@ Section heap_cas_faa_private_post_example.
          E
          (tele_app
             (λ n : Z,
-               l ↦ #n))
+               (l ↦ #n)%I))
          (tele_app
             (λ n : Z,
                tele_app
-                 (l ↦ #(n + k))))
+                 ((l ↦ #(n + k))%I)))
          (tele_app
             (λ n : Z,
                tele_app
                  (tele_app #n)))
-         (p ↦ #())
+         ((p ↦ #())%I)
          (λ v,
-            p ↦ v)
+            (p ↦ v)%I)
          (λ v,
             v)).
   Qed.
@@ -111,11 +107,9 @@ Section heap_cas_faa_private_post_example.
     ⊢ has_spec NotStuck ⊤
         (heap_cas_faa_receipt_ctx p (of_val v))
         (spec_require
-           (p ↦ #())
+           ((p ↦ #())%I)
            (spec_ensure
-              (λ r,
-                 ⌜r = v⌝ ∗
-                 p ↦ v))).
+              (λ r, (⌜r = v⌝ ∗ (p ↦ v)%I)%I))).
   Proof.
     rewrite has_spec_require_ensure.
     iIntros "Hp".
@@ -142,7 +136,7 @@ Section heap_cas_faa_private_post_example.
       heap_cas_faa_receipt_spec,
       heap_cas_faa_receipt_atomic_spec.
 
-    iApply
+    iPoseProof
       (has_spec_atomic_suffix_ctx
          (TA := [tele n : Z])
          (TB := [tele])
@@ -152,24 +146,26 @@ Section heap_cas_faa_private_post_example.
          E
          (tele_app
             (λ n : Z,
-               l ↦ #n))
+               (l ↦ #n)%I))
          (tele_app
             (λ n : Z,
                tele_app
-                 (l ↦ #(n + k))))
+                 ((l ↦ #(n + k))%I)))
          (tele_app
             (λ n : Z,
                tele_app
                  (tele_app #n)))
-         (p ↦ #())
+         ((p ↦ #())%I)
          (λ v,
-            p ↦ v)
+            (p ↦ v)%I)
          (λ v,
-            v)).
+            v)) as "Hcompose".
 
+    iSpecialize ("Hcompose" with "[] []").
     - iApply heap_cas_faa_atomic_judgment.
     - iIntros (v).
       iApply heap_cas_faa_receipt_suffix.
+    - iExact "Hcompose".
   Qed.
 
   Lemma heap_cas_faa_receipt_spec_unfold
@@ -180,13 +176,13 @@ Section heap_cas_faa_private_post_example.
       (heap_cas_faa_receipt #l #p #k)
       (heap_cas_faa_receipt_spec E l p k)
     ⊣⊢
-    (p ↦ #() -∗
-     <<{ ∀∀ n : Z, l ↦ #n }>>
+    ((p ↦ #())%I -∗
+     <<{ ∀∀ n : Z, (l ↦ #n)%I }>>
        heap_cas_faa_receipt #l #p #k @ E
      <<{
-       l ↦ #(n + k) |
+       (l ↦ #(n + k))%I |
        RET #n;
-       p ↦ #n
+       (p ↦ #n)%I
      }>>).
   Proof.
     rewrite
@@ -257,7 +253,7 @@ Section heap_cas_faa_private_post_example.
             p
             (heap_cas_faa #l #k))
          (heap_cas_faa_receipt_spec E l p k)
-         Hexec I).
+         (PureExec0 := Hexec) I).
     iApply heap_cas_faa_receipt_body_judgment.
   Qed.
 
@@ -265,13 +261,13 @@ Section heap_cas_faa_private_post_example.
       (E : coPset)
       (l p : loc)
       (n k : Z) :
-    l ↦ #n ∗ p ↦ #()
+    (l ↦ #n)%I ∗ (p ↦ #())%I
     ⊢
     WP heap_cas_faa_receipt #l #p #k
       {{ r,
          ⌜r = #n⌝ ∗
-         l ↦ #(n + k) ∗
-         p ↦ #n }}.
+         (l ↦ #(n + k))%I ∗
+         (p ↦ #n)%I }}.
   Proof.
     iIntros "[Hl Hp]".
 

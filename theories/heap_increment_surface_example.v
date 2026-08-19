@@ -5,7 +5,6 @@ From spec_in_iris.prelude Require Import options.
 
 Import spec_in_iris.spec.notation.
 
-Local Open Scope bi_scope.
 
 Section heap_increment_surface_example.
   Context `{!heapGS Σ}.

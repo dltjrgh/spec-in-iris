@@ -7,7 +7,6 @@ From iris.proofmode Require Import proofmode.
 From spec_in_iris.spec Require Export proofmode.
 From spec_in_iris.prelude Require Import options.
 
-Local Open Scope bi_scope.
 
 Declare Custom Entry spec.
 
@@ -16,7 +15,7 @@ Notation "'SPEC' s 'END'" := s
 
 (* The shared level lets Rocq factor the two [require] prefixes at [:] or [;]. *)
 Notation "'require' P ';' S" :=
-  (spec_require P S)
+  (spec_require P%I S)
   (in custom spec at level 90,
    P constr at level 99,
    S custom spec at level 90,
@@ -25,7 +24,7 @@ Notation "'require' P ';' S" :=
 Notation "'require' x ':' X ',' P ';' S" :=
   (spec_exists
      (λ x : X,
-        spec_require P S))
+        spec_require P%I S))
   (in custom spec at level 90,
    x constr at level 99 as name,
    X constr at level 200,
@@ -34,7 +33,7 @@ Notation "'require' x ':' X ',' P ';' S" :=
    right associativity).
 
 Notation "'ensure' v ',' Q" :=
-  (spec_ensure (λ v, Q))
+  (spec_ensure (λ v, Q)%I)
   (in custom spec at level 90,
    v ident,
    Q constr at level 200).
@@ -170,8 +169,8 @@ Notation "e '@' st ';' E 'satisfies' s" :=
 
 Notation "'{' P '}' e '@' st ';' E '{' v ',' Q '}'" :=
   (has_spec st E e
-     (spec_require P
-        (spec_ensure (λ v, Q))))
+     (spec_require P%I
+        (spec_ensure (λ v, Q)%I)))
   (in custom spec_judgment at level 90,
    P constr at level 200,
    e constr at level 200,

@@ -102,15 +102,8 @@ Section spec_proofmode.
     iSpecialize ("Hspec" with "HA").
 
     iDestruct (has_spec_if with "Hspec") as "Hspec".
-    destruct (cond x).
-
-    - iIntros "HP".
-      iSpecialize ("Hspec" with "HP").
-      iExact "Hspec".
-
-    - iIntros "HP".
-      iSpecialize ("Hspec" with "HP").
-      iExact "Hspec".
+    destruct (cond x); iIntros "HP";
+      iSpecialize ("Hspec" with "HP"); iExact "Hspec".
   Qed.
 
 End spec_proofmode.
@@ -131,3 +124,6 @@ Tactic Notation "iApplySpec" open_constr(lem) :=
              "an accessible hypothesis"
        end);
   iris.proofmode.reduction.pm_prettify.
+
+Tactic Notation "iSpecBind" open_constr(ctx) :=
+  iApply (has_spec_bind_ctx ctx _ _ _ _ _).

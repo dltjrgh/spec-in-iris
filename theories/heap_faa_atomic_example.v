@@ -6,7 +6,6 @@ From spec_in_iris.spec Require Import atomic proofmode notation.
 From spec_in_iris.prelude Require Import options.
 
 Import spec_in_iris.spec.notation.
-Local Open Scope bi_scope.
 
 Section heap_faa_atomic_example.
   Context `{!heapGS Σ}.
@@ -21,12 +20,11 @@ Section heap_faa_atomic_example.
       (TP := [tele])
       E
       (tele_app
-         (λ n : Z,
-            l ↦ #n))
+         (λ n : Z, (l ↦ #n)%I))
       (tele_app
          (λ n : Z,
             tele_app
-              (l ↦ #(n + k))))
+              ((l ↦ #(n + k))%I)))
       (tele_app
          (λ _ : Z,
             tele_app

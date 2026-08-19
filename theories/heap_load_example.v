@@ -2,7 +2,6 @@ From iris.heap_lang Require Import lang proofmode notation.
 From spec_in_iris.spec Require Import atomic proofmode notation.
 From spec_in_iris.prelude Require Import options.
 
-Local Open Scope bi_scope.
 
 Section heap_load_example.
   Context `{!heapGS Σ}.
@@ -14,8 +13,7 @@ Section heap_load_example.
       (λ v : val,
          spec_require (l ↦{dq} v)
            (spec_ensure
-              (λ w,
-                 ⌜w = v⌝ ∗ l ↦{dq} v))).
+              (λ w, (⌜w = v⌝ ∗ l ↦{dq} v)%I))).
 
   Lemma has_spec_heap_load
       (s : stuckness)
@@ -86,7 +84,7 @@ Section heap_load_example.
          s E (! #l)
          (l ↦{dq} v)
          R
-         (λ w, ⌜w = v⌝ ∗ l ↦{dq} v)
+         (λ w, (⌜w = v⌝ ∗ l ↦{dq} v)%I)
          with "Hload")
       as "Hload".
 
