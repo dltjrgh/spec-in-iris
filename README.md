@@ -2,14 +2,10 @@
 
 ## Status
 
-The research goals in [`proposal.md`](proposal.md) are complete, including the
-optional connection to logically atomic specifications. The development covers
-the CPS specification object and its surface language, proof-mode support,
-algebra and program rules, sequential HeapLang examples, and logically atomic
-implementations and clients.
-
-The goal-by-goal evidence, reproducibility audit, and frozen project boundary
-are recorded in [`COMPLETION.md`](COMPLETION.md).
+All required goals in [`proposal.md`](proposal.md), including the optional
+logically atomic specifications goal, are complete. Post-baseline maintenance
+only reorganizes, renames, packages, and documents the checked development; the
+mapping from the frozen baseline is recorded in [`COMPLETION.md`](COMPLETION.md).
 
 ## Core idea
 
@@ -17,47 +13,59 @@ A specification is an Iris proposition transformer in continuation-passing
 style:
 
 ```coq
-Record spec := Spec {
-  spec_predicate :> (val Λ → iProp Σ) → iProp Σ
+Record spec (Λ : language) (Σ : gFunctors) := Spec {
+  spec_car :> (val Λ → iProp Σ) → iProp Σ
 }.
 
 Definition has_spec
-    (st : stuckness) (E : coPset)
-    (e : expr Λ) (S : spec) : iProp Σ :=
-  ∀ Φ, S Φ -∗ WP e @ st; E {{ Φ }}.
+    (s : stuckness) (E : coPset)
+    (e : expr Λ) (S : spec Λ Σ) : iProp Σ :=
+  (∀ Φ, S Φ -∗ WP e @ s; E {{ Φ }})%I.
 ```
 
-`require P S` supplies a resource to the rest of a specification, while
-`ensure Q` turns the promised postcondition into the client's continuation.
-`spec_exists` packages dependent families, so a witness selected before a
-requirement remains available in later requirements and postconditions. The
-ordinary Iris triple is recovered exactly by
-`has_spec_require_ensure_iff`:
+`spec_require P S` supplies a resource to the remainder of a specification,
+while `spec_ensure Q` passes the promised result to the client continuation.
+`spec_exists` packages dependent families, `spec_bind` composes specifications,
+and `SpecMono` records continuation monotonicity. Refinement uses the stdpp
+relation `S ⊑ T`, where `S` is the stronger specification, and `≡` is mutual
+refinement.
+
+The ordinary Iris triple is recovered exactly:
 
 ```coq
-has_spec st E e (require P (ensure Q))
+has_spec s E e (spec_require P (spec_ensure Q))
   ⊣⊢
-(P -∗ WP e @ st; E {{ Q }}).
+(P -∗ WP e @ s; E {{ Q }}).
+```
+
+## Repository layout
+
+```text
+theories/prelude/options.v  project-wide Rocq and Iris options
+theories/spec/              five public theory modules
+theories/examples/          five HeapLang example modules
+theories/tests/             DSL, proof-mode, and assumption audits
+rocq-spec-in-iris.opam      package metadata and pinned constraints
+_CoqProject                 tracked, hand-curated module order
 ```
 
 ## Theory modules
 
-| Area | Modules | Main entry points |
-| --- | --- | --- |
-| CPS foundation | [`spec_core.v`](theories/spec_core.v), [`spec_family.v`](theories/spec_family.v) | `spec`, `has_spec`, `require`, `ensure`, `spec_exists` |
-| Structure and branching | [`spec_structural.v`](theories/spec_structural.v), [`spec_branch.v`](theories/spec_branch.v) | structural equivalences, dependent requirements, `spec_if` |
-| Order and monotonicity | [`spec_refinement.v`](theories/spec_refinement.v), [`spec_monotone.v`](theories/spec_monotone.v) | `spec_refines`, `has_spec_refines`, `SpecMono` |
-| Composition and standard rules | [`spec_bind.v`](theories/spec_bind.v), [`spec_algebra.v`](theories/spec_algebra.v), [`spec_frame.v`](theories/spec_frame.v), [`spec_pure.v`](theories/spec_pure.v) | bind, return and algebra laws, frame, pure execution |
-| Surface language and proof mode | [`spec_dsl.v`](theories/spec_dsl.v), [`spec_judgment.v`](theories/spec_judgment.v), [`spec_proofmode.v`](theories/spec_proofmode.v), [`spec_tactics.v`](theories/spec_tactics.v) | `SPEC ... END`, `JUDGMENT ... END`, `iApplySpec` |
-| Logically atomic connection | [`spec_atomic.v`](theories/spec_atomic.v), [`spec_atomic_bind.v`](theories/spec_atomic_bind.v) | `spec_atomic`, exact atomic-WP embedding, mask refinement, atomic suffix refinement |
+| Module | Responsibility |
+| --- | --- |
+| [`spec/spec.v`](theories/spec/spec.v) | CPS object, combinators, `SpecMono`, refinement/equivalence instances, and algebraic laws |
+| [`spec/rules.v`](theories/spec/rules.v) | `has_spec`, structural and WP rules, bind/frame/value/pure transport, and `wp_*_via_spec` results |
+| [`spec/atomic.v`](theories/spec/atomic.v) | Exact logically atomic embedding, mask monotonicity, and atomic suffix composition |
+| [`spec/proofmode.v`](theories/spec/proofmode.v) | Iris proof-mode instances plus `iApplySpec` and `iSpecBind` |
+| [`spec/notation.v`](theories/spec/notation.v) | The `SPEC ... END` and `JUDGMENT ... END` custom entries |
 
 ## Surface language
 
 The custom entries expose dependent requirements, postconditions, and branches
-without changing the underlying semantics:
+without changing the underlying CPS semantics:
 
 ```coq
-Definition heap_read_or_write_spec c l new : spec :=
+Definition heap_read_or_write_spec c l new : spec heap_lang Σ :=
   SPEC
     require b : bool, ⌜c = #b⌝;
     require old : val, l ↦ old;
@@ -68,69 +76,82 @@ Definition heap_read_or_write_spec c l new : spec :=
   END.
 ```
 
-`JUDGMENT ... END` provides both general `has_spec` and Hoare-style notation.
-The `iApplySpec` tactic applies a specification judgment through Iris proof-mode
-instances, exposing dependent witnesses and requirements without making the
-continuation `Φ` part of the client proof.
+`JUDGMENT ... END` supports both general `has_spec` judgments and Hoare-style
+notation. `iApplySpec` applies such judgments while keeping the CPS
+continuation implicit; `iSpecBind` packages composition through a HeapLang
+evaluation context.
 
-## Logically atomic specifications
+## Atomic specifications
 
-`spec_atomic` reifies Iris `atomic_wp` as a CPS specification, and
-`has_spec_atomic_iff` proves the exact embedding. The extension then establishes
-continuation monotonicity and mask refinement before using the object in:
+`spec_atomic` reifies Iris `atomic_wp` as a first-class CPS specification, and
+`has_spec_atomic` proves the exact embedding. The library also provides mask
+weakening and a reusable rule that moves a post-linearization suffix into a
+private atomic postcondition. The examples cover primitive FAA, a retrying CAS
+loop, shared and counted parallel clients, private postconditions, and a
+non-empty private witness telescope. The frozen goal-by-goal progression is in
+[`COMPLETION.md`](COMPLETION.md#optional-goal).
 
-- a primitive atomic `FAA` judgment;
-- a retrying CAS-loop implementation of FAA;
-- a shared-invariant parallel client and an exact counted result;
-- a general rule that moves an ordinary post-linearization suffix into an
-  atomic private postcondition;
-- a private receipt example; and
-- a fresh-location example whose non-empty private telescope
-  `TP := [tele p : loc]` returns `#p` and transfers `p ↦ #n` to the client.
-
-These results concern Iris partial correctness and logical atomicity. Claims
-about termination, lock-freedom, or wait-freedom are outside the certified
-scope.
+These results concern Iris partial correctness and logical atomicity. They make
+no termination, lock-freedom, or wait-freedom claim.
 
 ## Examples
 
-| Example | Representative result |
+| Module | Coverage |
 | --- | --- |
-| Load and store | [`heap_load_example.v`](theories/heap_load_example.v), [`heap_store_example.v`](theories/heap_store_example.v) |
-| Sequential composition and refinement | [`heap_load_store_example.v`](theories/heap_load_store_example.v), [`heap_increment_example.v`](theories/heap_increment_example.v) |
-| Surface syntax and branching | [`heap_increment_surface_example.v`](theories/heap_increment_surface_example.v), [`heap_read_or_write_surface_example.v`](theories/heap_read_or_write_surface_example.v) |
-| Primitive and CAS-loop FAA | [`heap_faa_atomic_example.v`](theories/heap_faa_atomic_example.v), [`heap_cas_faa_atomic_example.v`](theories/heap_cas_faa_atomic_example.v) |
-| Shared parallel clients | [`heap_cas_faa_shared_client.v`](theories/heap_cas_faa_shared_client.v), [`heap_cas_faa_counted_client.v`](theories/heap_cas_faa_counted_client.v) |
-| Private postcondition and private witness | [`heap_cas_faa_private_post_example.v`](theories/heap_cas_faa_private_post_example.v), [`heap_cas_faa_private_witness_example.v`](theories/heap_cas_faa_private_witness_example.v) |
+| [`examples/increment.v`](theories/examples/increment.v) | Load, store, add-one, sequential increment, refinement, and DSL surface |
+| [`examples/read_or_write.v`](theories/examples/read_or_write.v) | Conditional read-or-write behavior through `spec_if` |
+| [`examples/faa.v`](theories/examples/faa.v) | One atomic FAA specification shared by primitive FAA and a CAS-loop implementation |
+| [`examples/faa_clients.v`](theories/examples/faa_clients.v) | Shared invariants, parallel calls, counted completion, and symmetry reuse |
+| [`examples/faa_receipt.v`](theories/examples/faa_receipt.v) | Private receipt postconditions and fresh-location private witnesses |
 
-## Reproducible build
+## Building
 
-The checked-in opam metadata fixes Rocq 9.0.0 and
-`coq-iris.dev.2025-07-17.3.adf6beba`; `spec-in-iris.opam.locked` also fixes the
-transitive dependency graph.
-
-Create a repository-local switch and install the locked dependencies:
+Requirements are OCaml 4.14.2, Rocq 9.0.0,
+`coq-iris.dev.2025-07-17.3.adf6beba`, and
+`coq-iris-heap-lang.dev.2025-07-17.3.adf6beba`. Run these commands in a fresh checkout that does not yet contain a local
+`_opam` switch:
 
 ```sh
 opam switch create . ocaml-base-compiler.4.14.2 --no-install
+eval "$(opam env --switch=. --set-switch)"
 opam repository add --switch=. coq-released https://coq.inria.fr/opam/released
-opam repository add --switch=. iris-dev https://gitlab.mpi-sws.org/iris/opam.git
-opam exec --switch=. -- make builddep
+opam repository add --switch=. iris-dev git+https://gitlab.mpi-sws.org/iris/opam.git
+make builddep
+make -j"$(nproc)"
 ```
 
-Build with the tools from that switch:
+`_CoqProject` is tracked and lists every module explicitly. `Makefile.coq` is
+the generated build artifact. If the dated iris-dev snapshot is no longer
+published, pin both Iris packages to the certified source revision before
+`make builddep`:
 
 ```sh
-opam exec --switch=. -- make
+opam pin add --switch=. coq-iris \
+  git+https://gitlab.mpi-sws.org/iris/iris.git#adf6beba --no-action
+opam pin add --switch=. coq-iris-heap-lang \
+  git+https://gitlab.mpi-sws.org/iris/iris.git#adf6beba --no-action
+make builddep
 ```
 
-For the clean certification build and soundness audit, see
-[`COMPLETION.md`](COMPLETION.md#reproduction-and-audit). The hand-written
-`Makefile` generates `_CoqProject` and `Makefile.coq`; both are ignored build
-artifacts.
+## Tests and audits
+
+`make` builds the three modules under `theories/tests/` together with the
+library and examples. The main local checks are:
+
+```sh
+make clean && make -j"$(nproc)"
+make validate
+git grep -nE "(Admitted|admit|Abort|give_up)" -- theories
+git grep -nE "^[[:space:]]*(Axiom|Parameter)[[:space:]]" -- theories
+git grep -l "Print Assumptions" -- theories
+```
+
+`make validate` runs `rocqchk`. The final grep must name only
+`theories/tests/assumptions.v`, whose header records the expected count of
+closed-context audit results.
 
 ## Completion record
 
-See [`COMPLETION.md`](COMPLETION.md). It maps every required and optional
-proposal goal to checked artifacts and fixes the termination decision for this
-research scope.
+[`COMPLETION.md`](COMPLETION.md) is the frozen research completion record plus
+a maintenance appendix. It maps baseline paths and theorem names to the
+current layout and records the reproducibility and soundness audits.
