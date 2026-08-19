@@ -1,0 +1,26 @@
+opam-version: "2.0"
+maintainer: "Andrew Lee"
+authors: "Andrew Lee"
+license: "BSD-3-Clause"
+homepage: "https://github.com/dltjrgh/spec-in-iris"
+bug-reports: "https://github.com/dltjrgh/spec-in-iris/issues"
+dev-repo: "git+https://github.com/dltjrgh/spec-in-iris.git"
+version: "dev"
+
+synopsis: "Continuation-passing specifications embedded in Iris"
+description: """
+A theory of program specifications as continuation-passing Iris propositions:
+the spec object and the has_spec judgment, dependent requirements, refinement
+and algebraic laws, a surface DSL with proof-mode support, and an exact
+embedding of logically atomic specifications, exercised on HeapLang examples.
+"""
+tags: [ "logpath:spec_in_iris" ]
+
+depends: [
+  "rocq-core" {= "9.0.0"}
+  "coq-iris" { (= "dev.2025-07-17.3.adf6beba") | (= "dev") }
+  "coq-iris-heap-lang" { (= "dev.2025-07-17.3.adf6beba") | (= "dev") }
+]
+
+build: [make "-j%{jobs}%"]
+install: [make "install"]
