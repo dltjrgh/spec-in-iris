@@ -1,12 +1,13 @@
+(** A conditional HeapLang client exercising specification branching. *)
 From iris.heap_lang Require Import lang proofmode notation.
 From spec_in_iris.spec Require Import atomic proofmode notation.
-From spec_in_iris Require Import heap_load_example heap_store_example.
+From spec_in_iris.examples Require Import increment.
 From spec_in_iris.prelude Require Import options.
 
 Import spec_in_iris.spec.notation.
 
 
-Section heap_read_or_write_surface_example.
+Section read_or_write.
   Context `{!heapGS Σ}.
 
   Definition heap_read_or_write
@@ -96,7 +97,7 @@ Section heap_read_or_write_surface_example.
     destruct b; iDestruct (has_spec_ensure with "Hspec") as "Hspec";
       iExact "Hspec".
   Qed.
-End heap_read_or_write_surface_example.
+End read_or_write.
 
 Print Assumptions heap_read_or_write_surface_judgment.
 Print Assumptions wp_heap_read_or_write.

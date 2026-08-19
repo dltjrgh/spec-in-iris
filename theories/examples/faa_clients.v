@@ -1,12 +1,128 @@
+(** Shared and counted concurrent clients for the CAS-loop FAA implementation. *)
 From iris.base_logic.lib Require Import invariants ghost_var.
 From iris.heap_lang Require Import
   lang proofmode notation par.
 From iris.program_logic Require Import atomic.
 From spec_in_iris.spec Require Import atomic proofmode notation.
-From spec_in_iris Require Import heap_cas_faa_atomic_example.
+From spec_in_iris.examples Require Import faa.
 From spec_in_iris.prelude Require Import options.
 
 Import spec_in_iris.spec.notation.
+
+Section heap_cas_faa_shared_client.
+  Context `{!heapGS Σ}.
+
+  Definition shared_counter
+      (N : namespace)
+      (l : loc) : iProp Σ :=
+    inv N (∃ n : Z, l ↦ #n).
+
+  Lemma shared_counter_alloc
+      (N : namespace)
+      (l : loc)
+      (n : Z) :
+    ⊢ l ↦ #n ={⊤}=∗ shared_counter N l.
+  Proof.
+    iIntros "Hl".
+    iMod
+      (inv_alloc
+         N ⊤
+         (∃ n : Z, l ↦ #n)%I
+         with "[Hl]")
+      as "#Hcounter".
+    - iNext.
+      iExists n.
+      iExact "Hl".
+    - iExact "Hcounter".
+  Qed.
+
+  Lemma wp_heap_cas_faa_shared
+      (N : namespace)
+      (l : loc)
+      (k : Z) :
+    shared_counter N l
+    ⊢
+    □ WP heap_cas_faa #l #k
+        {{ r,
+           ∃ n : Z,
+             ⌜r = #n⌝ }}.
+  Proof.
+    iIntros "#Hcounter".
+    iIntros "!>".
+
+    iApplySpec
+      (heap_cas_faa_atomic_judgment ∅ l k).
+
+    simpl.
+    iAuIntro.
+
+    iInv "Hcounter" as (n) ">Hl".
+
+    iAaccIntro with "Hl".
+    - iIntros "Hl !>".
+      iSplitL "Hl".
+      + iNext.
+        iExists n.
+        iExact "Hl".
+      + done.
+    - iIntros "Hl !>".
+      iSplitL "Hl".
+      + iNext.
+        iExists (n + k)%Z.
+        iExact "Hl".
+      + iExists n.
+        done.
+  Qed.
+End heap_cas_faa_shared_client.
+
+Definition heap_cas_faa_clientN : namespace :=
+  nroot .@ "heap_cas_faa_client".
+
+Definition heap_cas_faa_parallel_client : heap_lang.val :=
+  λ: "x",
+    let: "l" := ref "x" in
+    heap_cas_faa "l" #1
+    |||
+    heap_cas_faa "l" #1.
+
+Section heap_cas_faa_parallel_client.
+  Context `{!heapGS Σ}.
+
+  Lemma wp_heap_cas_faa_parallel_client
+      `{!spawnG Σ}
+      (x : Z) :
+    ⊢ WP heap_cas_faa_parallel_client #x
+        {{ _, True }}.
+  Proof.
+    rewrite /heap_cas_faa_parallel_client.
+    wp_lam.
+    wp_alloc l as "Hl".
+
+    iMod
+      (shared_counter_alloc
+         heap_cas_faa_clientN l x
+         with "Hl")
+      as "#Hcounter".
+
+    iPoseProof
+      (wp_heap_cas_faa_shared
+         heap_cas_faa_clientN l 1
+         with "Hcounter")
+      as "#Hcall".
+
+    wp_smart_apply wp_par.
+    - rewrite has_spec_ensure.
+      iExact "Hcall".
+    - rewrite has_spec_ensure.
+      iExact "Hcall".
+    - iIntros (v1 v2) "_ !>".
+      done.
+  Qed.
+End heap_cas_faa_parallel_client.
+
+Print Assumptions shared_counter_alloc.
+Print Assumptions wp_heap_cas_faa_shared.
+Print Assumptions wp_heap_cas_faa_parallel_client.
 
 Definition completed_count (b : bool) : Z :=
   if b then 1 else 0.
@@ -41,6 +157,24 @@ Section heap_cas_faa_counted.
   Definition call_done
       (γ : gname) : iProp Σ :=
     ghost_var γ (1 / 2) true.
+
+  Lemma counted_counter_sym
+      (N : namespace)
+      (x : Z)
+      (l : loc)
+      (γ1 γ2 : gname) :
+    counted_counter N x l γ1 γ2
+    ⊢ counted_counter N x l γ2 γ1.
+  Proof.
+    rewrite /counted_counter.
+    iIntros "#Hcounter".
+    iApply (inv_iff with "Hcounter").
+    iIntros "!> !>".
+    rewrite /counted_counter_inv.
+    iSplit; iIntros "Hinv";
+      iDestruct "Hinv" as (n b1 b2) "(Hl & Hγ1 & Hγ2 & %Hcount)";
+      iExists n, b2, b1; iFrame; iPureIntro; lia.
+  Qed.
 
   Lemma counted_counter_alloc
       (N : namespace)
@@ -142,47 +276,12 @@ Section heap_cas_faa_counted.
       {{ _, call_done γ2 }}.
   Proof.
     iIntros "#Hcounter Hpending".
-
-    iApplySpec
-      (heap_cas_faa_atomic_judgment ∅ l 1).
-
-    simpl.
-    iAuIntro.
-
-    iInv "Hcounter" as
-      (n b1 b2)
-      ">(Hl & Hγ1inv & Hγ2inv & %Hcount)".
-
-    iAaccIntro with "Hl".
-    - iIntros "Hl !>".
-      iSplitL "Hl Hγ1inv Hγ2inv".
-      + iNext.
-        iExists n, b1, b2.
-        iFrame.
-        done.
-      + iExact "Hpending".
-    - iIntros "Hl".
-      iDestruct
-        (ghost_var_agree with "Hpending Hγ2inv")
-        as %Hagree.
-      subst b2.
-      iMod
-        (ghost_var_update_halves
-           true with "Hpending Hγ2inv")
-        as "[Hdone Hγ2inv]".
-      iModIntro.
-      iSplitL "Hl Hγ1inv Hγ2inv".
-      + iNext.
-        iExists (n + 1)%Z, b1, true.
-        iFrame.
-        iPureIntro.
-        change
-          (n = x + completed_count b1 + 0)%Z
-          in Hcount.
-        change
-          (n + 1 = x + completed_count b1 + 1)%Z.
-        lia.
-      + iExact "Hdone".
+    iPoseProof
+      (counted_counter_sym N x l γ1 γ2 with "Hcounter")
+      as "#Hcounter_swapped".
+    iApply
+      (wp_heap_cas_faa_counted_left
+         N x l γ2 γ1 with "Hcounter_swapped Hpending").
   Qed.
 End heap_cas_faa_counted.
 
