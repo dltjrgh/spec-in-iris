@@ -13,23 +13,23 @@ Section heap_load_store_example.
     #l <- ! #l.
 
   Definition heap_writeback_composed_spec
-      (l : loc) : @spec heap_lang Σ :=
+      (l : loc) : spec heap_lang Σ :=
     spec_bind
       (heap_load_spec l (DfracOwn 1))
       (λ v, heap_store_spec l v).
 
   Lemma has_spec_heap_writeback_composed
-      (st : stuckness)
+      (s : stuckness)
       (E : coPset)
       (l : loc) :
-    ⊢ has_spec st E
+    ⊢ has_spec s E
          (heap_writeback l)
          (heap_writeback_composed_spec l).
   Proof.
     rewrite /heap_writeback /heap_writeback_composed_spec.
 
     change
-      (⊢ has_spec st E
+      (⊢ has_spec s E
            (fill [StoreRCtx #l] (! #l))
            (spec_bind
               (heap_load_spec l (DfracOwn 1))
@@ -38,7 +38,7 @@ Section heap_load_store_example.
     iApply
       (has_spec_bind_ctx
          (fill [StoreRCtx #l])
-         st E (! #l)
+         s E (! #l)
          (heap_load_spec l (DfracOwn 1))
          (λ v, heap_store_spec l v)).
 
@@ -49,7 +49,7 @@ Section heap_load_store_example.
   Qed.
 
   Definition heap_writeback_spec
-      (l : loc) : @spec heap_lang Σ :=
+      (l : loc) : spec heap_lang Σ :=
     spec_exists
       (λ v : val,
          spec_require (l ↦ v)
@@ -92,36 +92,36 @@ Section heap_load_store_example.
   Qed.
 
   Lemma has_spec_heap_writeback
-      (st : stuckness)
+      (s : stuckness)
       (E : coPset)
       (l : loc) :
-    ⊢ has_spec st E
+    ⊢ has_spec s E
          (heap_writeback l)
          (heap_writeback_spec l).
   Proof.
     iPoseProof
-      (has_spec_heap_writeback_composed st E l)
+      (has_spec_heap_writeback_composed s E l)
       as "Hcomposed".
 
-    iApply (has_spec_refines with "Hcomposed").
+    iApply (has_spec_mono with "Hcomposed").
     apply heap_writeback_composed_refines.
   Qed.
 
-  Lemma wp_heap_writeback_via_has_spec
-      (st : stuckness)
+  Lemma wp_heap_writeback
+      (s : stuckness)
       (E : coPset)
       (l : loc)
       (v : val) :
     l ↦ v
       ⊢
-    WP heap_writeback l @ st; E
+    WP heap_writeback l @ s; E
       {{ r,
          ⌜r = #()⌝ ∗ l ↦ v }}.
   Proof.
     iIntros "Hl".
 
     iPoseProof
-      (has_spec_heap_writeback st E l)
+      (has_spec_heap_writeback s E l)
       as "-#Hwriteback".
 
     iSpecialize ("Hwriteback" $! v).

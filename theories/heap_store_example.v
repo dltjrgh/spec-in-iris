@@ -9,7 +9,7 @@ Section heap_store_example.
 
   Definition heap_store_spec
       (l : loc)
-      (w : val) : @spec heap_lang Σ :=
+      (w : val) : spec heap_lang Σ :=
     spec_exists
       (λ old : val,
          spec_require (l ↦ old)
@@ -18,18 +18,18 @@ Section heap_store_example.
                  ⌜r = #()⌝ ∗ l ↦ w))).
 
   Lemma has_spec_heap_store
-      (st : stuckness)
+      (s : stuckness)
       (E : coPset)
       (l : loc)
       (w : val) :
-    ⊢ has_spec st E
+    ⊢ has_spec s E
          (#l <- w)
          (heap_store_spec l w).
   Proof.
-    rewrite /heap_store_spec has_spec_exists_iff.
+    rewrite /heap_store_spec has_spec_exists.
     iIntros (old).
 
-    rewrite has_spec_require_ensure_iff.
+    rewrite has_spec_require_ensure.
     iIntros "Hl".
 
     wp_store.
@@ -37,21 +37,21 @@ Section heap_store_example.
     done.
   Qed.
 
-  Lemma wp_heap_store_via_has_spec
-      (st : stuckness)
+  Lemma wp_heap_store
+      (s : stuckness)
       (E : coPset)
       (l : loc)
       (old w : val) :
     l ↦ old
       ⊢
-    WP (#l <- w) @ st; E
+    WP (#l <- w) @ s; E
       {{ r,
          ⌜r = #()⌝ ∗ l ↦ w }}.
   Proof.
     iIntros "Hl".
 
     iPoseProof
-      (has_spec_heap_store st E l w)
+      (has_spec_heap_store s E l w)
       as "-#Hstore".
 
     iSpecialize ("Hstore" $! old).
@@ -59,29 +59,29 @@ Section heap_store_example.
     iExact "Hstore".
   Qed.
 
-  Lemma wp_heap_store_frame_via_has_spec
-      (st : stuckness)
+  Lemma wp_heap_store_frame
+      (s : stuckness)
       (E : coPset)
       (l : loc)
       (old w : val)
       (R : iProp Σ) :
     l ↦ old ∗ R
       ⊢
-    WP (#l <- w) @ st; E
+    WP (#l <- w) @ s; E
       {{ r,
          (⌜r = #()⌝ ∗ l ↦ w) ∗ R }}.
   Proof.
     iIntros "Hpre".
 
     iPoseProof
-      (has_spec_heap_store st E l w)
+      (has_spec_heap_store s E l w)
       as "-#Hstore".
 
     iSpecialize ("Hstore" $! old).
 
     iPoseProof
       (has_spec_require_ensure_frame
-         st E (#l <- w)
+         s E (#l <- w)
          (l ↦ old)
          R
          (λ r, ⌜r = #()⌝ ∗ l ↦ w)

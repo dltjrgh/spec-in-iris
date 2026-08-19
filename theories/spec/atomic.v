@@ -18,7 +18,7 @@ Section spec_atomic.
       (β : TA → TB → iProp Σ)
       (POST : TA → TB → TP → option (iProp Σ))
       (f : TA → TB → TP → val Λ)
-      : @spec Λ Σ :=
+      : spec Λ Σ :=
     Spec (λ Φ,
       atomic_update
         (⊤ ∖ E) ∅
@@ -27,7 +27,7 @@ Section spec_atomic.
           ∀.. z,
             POST x y z -∗? Φ (f x y z))).
 
-  Lemma has_spec_atomic_iff
+  Lemma has_spec_atomic
       (e : expr Λ)
       (E : coPset)
       (α : TA → iProp Σ)
@@ -66,7 +66,7 @@ Section spec_atomic.
       iApply ("HK" $! z with "HPOST").
   Qed.
 
-  Lemma spec_atomic_mask_refines
+  Lemma spec_atomic_mask_mono
       (E1 E2 : coPset)
       (α : TA → iProp Σ)
       (β : TA → TB → iProp Σ)
@@ -98,12 +98,12 @@ Section spec_atomic.
     has_spec NotStuck ⊤ e
       (spec_atomic E2 α β POST f).
   Proof.
-    apply has_spec_refines.
-    apply spec_atomic_mask_refines.
+    apply has_spec_mono.
+    apply spec_atomic_mask_mono.
     exact HE.
   Qed.
 
-  Lemma atomic_wp_mask_weaken_via_has_spec
+  Lemma atomic_wp_mask_weaken_via_spec
       (e : expr Λ)
       (E1 E2 : coPset)
       (α : TA → iProp Σ)
@@ -115,16 +115,16 @@ Section spec_atomic.
     ⊢
     atomic_wp e E2 α β POST f.
   Proof.
-    rewrite -!has_spec_atomic_iff.
+    rewrite -!has_spec_atomic.
     apply has_spec_atomic_mask_weaken.
     exact HE.
   Qed.
 
-  Print Assumptions has_spec_atomic_iff.
+  Print Assumptions has_spec_atomic.
   Print Assumptions spec_atomic_spec_mono.
-  Print Assumptions spec_atomic_mask_refines.
+  Print Assumptions spec_atomic_mask_mono.
   Print Assumptions has_spec_atomic_mask_weaken.
-  Print Assumptions atomic_wp_mask_weaken_via_has_spec.
+  Print Assumptions atomic_wp_mask_weaken_via_spec.
 End spec_atomic.
 
 Section spec_atomic_bind.
@@ -231,7 +231,7 @@ Section spec_atomic_bind.
          with "He HC")
       as "Hbind".
 
-    iApply (has_spec_refines with "Hbind").
+    iApply (has_spec_mono with "Hbind").
     apply spec_bind_atomic_suffix_refines.
   Qed.
 

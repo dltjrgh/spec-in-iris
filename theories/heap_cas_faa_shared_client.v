@@ -111,9 +111,9 @@ Section heap_cas_faa_parallel_client.
       as "#Hcall".
 
     wp_smart_apply wp_par.
-    - rewrite has_spec_ensure_iff.
+    - rewrite has_spec_ensure.
       iExact "Hcall".
-    - rewrite has_spec_ensure_iff.
+    - rewrite has_spec_ensure.
       iExact "Hcall".
     - iIntros (v1 v2) "_ !>".
       done.

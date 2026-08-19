@@ -10,61 +10,61 @@ Section spec_proofmode.
 
   Global Instance into_forall_has_spec_exists
       {X : Type}
-      (st : stuckness) (E : coPset)
+      (s : stuckness) (E : coPset)
       (e : expr Λ)
-      (S : X → @spec Λ Σ) :
+      (S : X → spec Λ Σ) :
     IntoForall
-      (has_spec st E e (spec_exists S))
-      (λ x, has_spec st E e (S x)).
+      (has_spec s E e (spec_exists S))
+      (λ x, has_spec s E e (S x)).
   Proof.
-    rewrite /IntoForall has_spec_exists_iff.
+    rewrite /IntoForall has_spec_exists.
     done.
   Qed.
 
   Global Instance into_wand_has_spec_require
       (p : bool)
-      (st : stuckness) (E : coPset)
+      (s : stuckness) (E : coPset)
       (e : expr Λ)
       (P : iProp Σ)
-      (S : @spec Λ Σ) :
+      (S : spec Λ Σ) :
     IntoWand p false
-      (has_spec st E e (spec_require P S))
+      (has_spec s E e (spec_require P S))
       P
-      (has_spec st E e S).
+      (has_spec s E e S).
   Proof.
     destruct p.
-    - rewrite /IntoWand /= has_spec_require_iff.
+    - rewrite /IntoWand /= has_spec_require.
       iIntros "#Hspec HP".
       iApply ("Hspec" with "HP").
-    - rewrite /IntoWand /= has_spec_require_iff.
+    - rewrite /IntoWand /= has_spec_require.
       done.
   Qed.
 
   Global Instance from_assumption_has_spec_ensure
-      (st : stuckness) (E : coPset)
+      (s : stuckness) (E : coPset)
       (e : expr Λ)
       (Q : val Λ → iProp Σ) :
     FromAssumption false
-      (has_spec st E e (spec_ensure Q))
-      (WP e @ st; E {{ Q }}).
+      (has_spec s E e (spec_ensure Q))
+      (WP e @ s; E {{ Q }}).
   Proof.
-    rewrite /FromAssumption /= has_spec_ensure_iff.
+    rewrite /FromAssumption /= has_spec_ensure.
     done.
   Qed.
 
   Lemma proofmode_apply_dependent_smoke
       {X : Type}
-      (st : stuckness) (E : coPset)
+      (s : stuckness) (E : coPset)
       (e : expr Λ)
       (A : X → iProp Σ)
       (Q : X → val Λ → iProp Σ) :
-    has_spec st E e
+    has_spec s E e
       (spec_exists
          (λ x, spec_require (A x) (spec_ensure (Q x))))
       ⊢
     (∀ x,
        A x -∗
-       WP e @ st; E {{ Q x }}).
+       WP e @ s; E {{ Q x }}).
   Proof.
     iIntros "Hspec" (x) "HA".
     iSpecialize ("Hspec" $! x).
@@ -74,12 +74,12 @@ Section spec_proofmode.
 
   Lemma proofmode_apply_if_smoke
       {X : Type}
-      (st : stuckness) (E : coPset)
+      (s : stuckness) (E : coPset)
       (e : expr Λ)
       (A P_then P_else : X → iProp Σ)
       (cond : X → bool)
       (Q_then Q_else : X → val Λ → iProp Σ) :
-    has_spec st E e
+    has_spec s E e
       (spec_exists
          (λ x,
             spec_require (A x)
@@ -93,15 +93,15 @@ Section spec_proofmode.
        A x -∗
        (if cond x
         then P_then x -∗
-             WP e @ st; E {{ Q_then x }}
+             WP e @ s; E {{ Q_then x }}
         else P_else x -∗
-             WP e @ st; E {{ Q_else x }}))%I.
+             WP e @ s; E {{ Q_else x }}))%I.
   Proof.
     iIntros "Hspec" (x) "HA".
     iSpecialize ("Hspec" $! x).
     iSpecialize ("Hspec" with "HA").
 
-    iDestruct (has_spec_if_iff with "Hspec") as "Hspec".
+    iDestruct (has_spec_if with "Hspec") as "Hspec".
     destruct (cond x).
 
     - iIntros "HP".

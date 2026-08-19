@@ -7,10 +7,10 @@ From spec_in_iris.prelude Require Import options.
 Local Open Scope bi_scope.
 
 Record spec (Λ : language) (Σ : gFunctors) := Spec {
-  spec_predicate :> (val Λ → iProp Σ) → iProp Σ
+  spec_car :> (val Λ → iProp Σ) → iProp Σ
 }.
 Global Arguments Spec {_ _} _.
-Global Arguments spec_predicate {_ _} _ _.
+Global Arguments spec_car {_ _} _ _.
 
 Section spec_base.
   Context {Λ : language} {Σ : gFunctors}.
@@ -30,11 +30,11 @@ Section spec_refinement.
   Context {Λ : language} {Σ : gFunctors}.
 
   Definition spec_refines
-      (S T : @spec Λ Σ) : Prop :=
+      (S T : spec Λ Σ) : Prop :=
     ∀ Φ : val Λ → iProp Σ, T Φ ⊢ S Φ.
 
   Lemma spec_refines_refl
-      (S : @spec Λ Σ) :
+      (S : spec Λ Σ) :
     spec_refines S S.
   Proof.
     intros Φ.
@@ -42,7 +42,7 @@ Section spec_refinement.
   Qed.
 
   Lemma spec_refines_trans
-      (S T U : @spec Λ Σ) :
+      (S T U : spec Λ Σ) :
     spec_refines S T →
     spec_refines T U →
     spec_refines S U.
@@ -58,9 +58,9 @@ End spec_refinement.
 
 Section spec_combinator_refinement.
   Context {Λ : language} {Σ : gFunctors}.
-  Lemma require_refines
+  Lemma spec_require_mono
       (P P' : iProp Σ)
-      (S T : @spec Λ Σ)
+      (S T : spec Λ Σ)
       (Hpre : P' ⊢ P)
       (HST : spec_refines S T) :
     spec_refines
@@ -77,7 +77,7 @@ Section spec_combinator_refinement.
       iExact "HT".
   Qed.
 
-  Lemma ensure_refines
+  Lemma spec_ensure_mono
       (Q Q' : val Λ → iProp Σ)
       (Hpost : ∀ v, Q v ⊢ Q' v) :
     spec_refines
@@ -92,9 +92,9 @@ Section spec_combinator_refinement.
     iExact "HQ".
   Qed.
 
-  Lemma spec_exists_refines
+  Lemma spec_exists_mono
       {X : Type}
-      (S T : X → @spec Λ Σ)
+      (S T : X → spec Λ Σ)
       (Hfam : ∀ x, spec_refines (S x) (T x)) :
     spec_refines
       (spec_exists S)
@@ -116,12 +116,12 @@ Section spec_branch.
 
   Definition spec_if
       (b : bool)
-      (S_then S_else : @spec Λ Σ) : @spec Λ Σ :=
+      (S_then S_else : spec Λ Σ) : spec Λ Σ :=
     if b then S_then else S_else.
 
-  Lemma spec_if_refines
+  Lemma spec_if_mono
       (b : bool)
-      (S_then S_else T_then T_else : @spec Λ Σ)
+      (S_then S_else T_then T_else : spec Λ Σ)
       (H_then : spec_refines S_then T_then)
       (H_else : spec_refines S_else T_else) :
     spec_refines
@@ -136,7 +136,7 @@ End spec_branch.
 Section spec_monotone.
   Context {Λ : language} {Σ : gFunctors}.
 
-  Class SpecMono (S : @spec Λ Σ) : Prop := {
+  Class SpecMono (S : spec Λ Σ) : Prop := {
     spec_mono :
       ∀ (Φ Ψ : val Λ → iProp Σ),
         (∀ v, Φ v ⊢ Ψ v) →
@@ -144,7 +144,7 @@ Section spec_monotone.
   }.
 
   Lemma spec_mono_equiv
-      (S : @spec Λ Σ)
+      (S : spec Λ Σ)
       `{!SpecMono S}
       (Φ Ψ : val Λ → iProp Σ)
       (HΦΨ : ∀ v, Φ v ⊢ Ψ v)
@@ -156,7 +156,7 @@ Section spec_monotone.
     - iApply (spec_mono (S := S) Ψ Φ HΨΦ).
   Qed.
 
-  Global Instance ensure_spec_mono
+  Global Instance spec_ensure_spec_mono
       (Q : val Λ → iProp Σ) :
     SpecMono (spec_ensure Q).
   Proof.
@@ -168,9 +168,9 @@ Section spec_monotone.
     iApply ("HK" with "HQ").
   Qed.
 
-  Global Instance require_spec_mono
+  Global Instance spec_require_spec_mono
       (P : iProp Σ)
-      (S : @spec Λ Σ)
+      (S : spec Λ Σ)
       `{!SpecMono S} :
     SpecMono (spec_require P S).
   Proof.
@@ -185,7 +185,7 @@ Section spec_monotone.
 
   Global Instance spec_exists_spec_mono
       {X : Type}
-      (S : X → @spec Λ Σ)
+      (S : X → spec Λ Σ)
       `{!∀ x, SpecMono (S x)} :
     SpecMono (spec_exists S).
   Proof.
@@ -201,7 +201,7 @@ Section spec_monotone.
 
   Global Instance spec_if_spec_mono
       (b : bool)
-      (S_then S_else : @spec Λ Σ)
+      (S_then S_else : spec Λ Σ)
       `{!SpecMono S_then, !SpecMono S_else} :
     SpecMono (spec_if b S_then S_else).
   Proof.
@@ -270,15 +270,15 @@ Section spec_bind.
   Context {Λ : language} {Σ : gFunctors}.
 
   Definition spec_bind
-      (S : @spec Λ Σ)
-      (K : val Λ → @spec Λ Σ) : @spec Λ Σ :=
-    Spec (λ Φ, S (λ v, K v Φ)).
+      (S : spec Λ Σ)
+      (k : val Λ → spec Λ Σ) : spec Λ Σ :=
+    Spec (λ Φ, S (λ v, k v Φ)).
 
   Global Instance spec_bind_spec_mono
-      (S : @spec Λ Σ)
-      (K : val Λ → @spec Λ Σ)
-      `{!SpecMono S, !∀ v, SpecMono (K v)} :
-    SpecMono (spec_bind S K).
+      (S : spec Λ Σ)
+      (k : val Λ → spec Λ Σ)
+      `{!SpecMono S, !∀ v, SpecMono (k v)} :
+    SpecMono (spec_bind S k).
   Proof.
     constructor.
     intros Φ Ψ HΦΨ.
@@ -286,30 +286,30 @@ Section spec_bind.
     iIntros "HS".
     iApply (spec_mono
       (S := S)
-      (λ v, K v Φ)
-      (λ v, K v Ψ)).
+      (λ v, k v Φ)
+      (λ v, k v Ψ)).
     - intros v.
-      apply (spec_mono (S := K v)).
+      apply (spec_mono (S := k v)).
       exact HΦΨ.
     - iExact "HS".
   Qed.
 
-  Lemma spec_bind_refines_outer
-      (S1 S2 : @spec Λ Σ)
-      (K : val Λ → @spec Λ Σ)
+  Lemma spec_bind_mono_l
+      (S1 S2 : spec Λ Σ)
+      (k : val Λ → spec Λ Σ)
       (HS : spec_refines S1 S2) :
     spec_refines
-      (spec_bind S1 K)
-      (spec_bind S2 K).
+      (spec_bind S1 k)
+      (spec_bind S2 k).
   Proof.
     intros Φ.
     rewrite /spec_bind /=.
     apply HS.
   Qed.
 
-  Lemma spec_bind_refines_cont
-      (S : @spec Λ Σ)
-      (K1 K2 : val Λ → @spec Λ Σ)
+  Lemma spec_bind_mono_r
+      (S : spec Λ Σ)
+      (K1 K2 : val Λ → spec Λ Σ)
       `{!SpecMono S}
       (HK : ∀ v, spec_refines (K1 v) (K2 v)) :
     spec_refines
@@ -323,9 +323,9 @@ Section spec_bind.
     apply HK.
   Qed.
 
-  Lemma spec_bind_refines
-      (S1 S2 : @spec Λ Σ)
-      (K1 K2 : val Λ → @spec Λ Σ)
+  Lemma spec_bind_mono
+      (S1 S2 : spec Λ Σ)
+      (K1 K2 : val Λ → spec Λ Σ)
       `{!SpecMono S1}
       (HS : spec_refines S1 S2)
       (HK : ∀ v, spec_refines (K1 v) (K2 v)) :
@@ -334,10 +334,10 @@ Section spec_bind.
       (spec_bind S2 K2).
   Proof.
     eapply spec_refines_trans.
-    - eapply spec_bind_refines_cont.
+    - eapply spec_bind_mono_r.
       + typeclasses eauto.
       + exact HK.
-    - apply spec_bind_refines_outer.
+    - apply spec_bind_mono_l.
       exact HS.
   Qed.
 
@@ -368,19 +368,19 @@ End spec_bind_require_ensure.
 Section spec_equivalence.
   Context {Λ : language} {Σ : gFunctors}.
   Definition spec_equiv
-      (S T : @spec Λ Σ) : Prop :=
+      (S T : spec Λ Σ) : Prop :=
     spec_refines S T ∧
     spec_refines T S.
 
   Lemma spec_equiv_refl
-      (S : @spec Λ Σ) :
+      (S : spec Λ Σ) :
     spec_equiv S S.
   Proof.
     split; apply spec_refines_refl.
   Qed.
 
   Lemma spec_equiv_sym
-      (S T : @spec Λ Σ) :
+      (S T : spec Λ Σ) :
     spec_equiv S T →
     spec_equiv T S.
   Proof.
@@ -389,7 +389,7 @@ Section spec_equivalence.
   Qed.
 
   Lemma spec_equiv_trans
-      (S T U : @spec Λ Σ) :
+      (S T U : spec Λ Σ) :
     spec_equiv S T →
     spec_equiv T U →
     spec_equiv S U.
@@ -400,7 +400,7 @@ Section spec_equivalence.
     - eapply spec_refines_trans; eassumption.
   Qed.
   Definition spec_ret
-      (v : val Λ) : @spec Λ Σ :=
+      (v : val Λ) : spec Λ Σ :=
     Spec (λ Φ, Φ v).
 
   Global Instance spec_ret_spec_mono
@@ -413,20 +413,20 @@ Section spec_equivalence.
     apply HΦΨ.
   Qed.
 
-  Lemma spec_bind_ret_l_equiv
+  Lemma spec_bind_ret_l
       (v : val Λ)
-      (K : val Λ → @spec Λ Σ) :
+      (k : val Λ → spec Λ Σ) :
     spec_equiv
-      (spec_bind (spec_ret v) K)
-      (K v).
+      (spec_bind (spec_ret v) k)
+      (k v).
   Proof.
     split; intros Φ;
       rewrite /spec_bind /spec_ret /=;
       done.
   Qed.
 
-  Lemma spec_bind_ret_r_equiv
-      (S : @spec Λ Σ)
+  Lemma spec_bind_ret_r
+      (S : spec Λ Σ)
       `{!SpecMono S} :
     spec_equiv
       (spec_bind S (λ v, spec_ret v))
@@ -440,16 +440,16 @@ Section spec_equivalence.
       intros v; done.
   Qed.
 
-  Lemma spec_bind_assoc_equiv
-      (S : @spec Λ Σ)
-      (K L : val Λ → @spec Λ Σ) :
+  Lemma spec_bind_assoc
+      (S : spec Λ Σ)
+      (k L : val Λ → spec Λ Σ) :
     spec_equiv
       (spec_bind
-         (spec_bind S K)
+         (spec_bind S k)
          L)
       (spec_bind
          S
-         (λ v, spec_bind (K v) L)).
+         (λ v, spec_bind (k v) L)).
   Proof.
     split; intros Φ;
       rewrite /spec_bind /=;
@@ -484,7 +484,7 @@ Section spec_equivalence.
             spec_require (A x)
               (spec_ensure (Q x)))).
   Proof.
-    apply spec_bind_ret_r_equiv.
+    apply spec_bind_ret_r.
     typeclasses eauto.
   Qed.
 End spec_equivalence.
@@ -494,13 +494,13 @@ Section spec_frame.
 
   Definition spec_frame
       (R : iProp Σ)
-      (S : @spec Λ Σ) : @spec Λ Σ :=
+      (S : spec Λ Σ) : spec Λ Σ :=
     Spec (λ Φ,
       (R ∗ S (λ v, R -∗ Φ v))%I).
 
   Global Instance spec_frame_spec_mono
       (R : iProp Σ)
-      (S : @spec Λ Σ)
+      (S : spec Λ Σ)
       `{!SpecMono S} :
     SpecMono (spec_frame R S).
   Proof.
@@ -520,9 +520,9 @@ Section spec_frame.
     - iExact "HS".
   Qed.
 
-  Lemma spec_frame_refines
+  Lemma spec_frame_mono
       (R : iProp Σ)
-      (S T : @spec Λ Σ)
+      (S T : spec Λ Σ)
       (HST : spec_refines S T) :
     spec_refines
       (spec_frame R S)
@@ -536,9 +536,9 @@ Section spec_frame.
     iExact "HT".
   Qed.
 
-  Lemma spec_frame_equiv
+  Lemma spec_frame_proper
       (R : iProp Σ)
-      (S T : @spec Λ Σ) :
+      (S T : spec Λ Σ) :
     spec_equiv S T →
     spec_equiv
       (spec_frame R S)
@@ -546,9 +546,9 @@ Section spec_frame.
   Proof.
     intros [HST HTS].
     split.
-    - apply spec_frame_refines.
+    - apply spec_frame_mono.
       exact HST.
-    - apply spec_frame_refines.
+    - apply spec_frame_mono.
       exact HTS.
   Qed.
 
@@ -556,7 +556,7 @@ End spec_frame.
 
 Section spec_frame_require_ensure.
   Context {Λ : language} {Σ : gFunctors}.
-  Lemma spec_frame_require_ensure_equiv
+  Lemma spec_frame_require_ensure
       (R P : iProp Σ)
       (Q : val Λ → iProp Σ) :
     spec_equiv

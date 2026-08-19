@@ -58,7 +58,7 @@ Section spec_dsl_tests.
       (A R P_then P_else : X → iProp Σ)
       (cond : X → bool)
       (Q_then Q_else :
-         X → val Λ → iProp Σ) : @spec Λ Σ :=
+         X → val Λ → iProp Σ) : spec Λ Σ :=
     spec_exists
       (λ x,
          spec_require (A x)
@@ -74,7 +74,7 @@ Section spec_dsl_tests.
       (A R P_then P_else : X → iProp Σ)
       (cond : X → bool)
       (Q_then Q_else :
-         X → val Λ → iProp Σ) : @spec Λ Σ :=
+         X → val Λ → iProp Σ) : spec Λ Σ :=
     SPEC
       require x : X, A x;
       require R x;
@@ -104,16 +104,16 @@ Section spec_dsl_tests.
   Section dsl_semantics.
     Context `{!irisGS Λ Σ}.
 
-    Lemma has_spec_programmed_dsl_iff
+    Lemma has_spec_programmed_dsl
         {X : Type}
-        (st : stuckness)
+        (s : stuckness)
         (E : coPset)
         (e : expr Λ)
         (A R P_then P_else : X → iProp Σ)
         (cond : X → bool)
         (Q_then Q_else :
            X → val Λ → iProp Σ) :
-      has_spec st E e
+      has_spec s E e
         (programmed_dsl
            A R P_then P_else
            cond Q_then Q_else)
@@ -124,13 +124,13 @@ Section spec_dsl_tests.
          (if cond x
           then
             P_then x -∗
-            WP e @ st; E {{ Q_then x }}
+            WP e @ s; E {{ Q_then x }}
           else
             P_else x -∗
-            WP e @ st; E {{ Q_else x }}))%I.
+            WP e @ s; E {{ Q_else x }}))%I.
     Proof.
       unfold programmed_dsl.
-      apply has_spec_programmed_if_iff.
+      apply has_spec_programmed_if.
     Qed.
 
     Lemma programmed_dsl_mono_smoke
@@ -152,7 +152,7 @@ Section spec_dsl_tests.
 End spec_dsl_tests.
 
 Print Assumptions programmed_dsl_expands.
-Print Assumptions has_spec_programmed_dsl_iff.
+Print Assumptions has_spec_programmed_dsl.
 Print Assumptions programmed_dsl_mono_smoke.
 
 Declare Custom Entry spec_judgment.
@@ -185,62 +185,62 @@ Section spec_judgment_tests.
 
   Definition general_judgment_surface
       `{!irisGS Λ Σ}
-      (st : stuckness)
+      (s : stuckness)
       (E : coPset)
       (e : expr Λ)
-      (S : @spec Λ Σ) : iProp Σ :=
+      (S : spec Λ Σ) : iProp Σ :=
     JUDGMENT
-      e @ st; E satisfies
+      e @ s; E satisfies
         use S
     END.
 
   Lemma general_judgment_expands
       `{!irisGS Λ Σ}
-      (st : stuckness)
+      (s : stuckness)
       (E : coPset)
       (e : expr Λ)
-      (S : @spec Λ Σ) :
-    general_judgment_surface st E e S
+      (S : spec Λ Σ) :
+    general_judgment_surface s E e S
     =
-    has_spec st E e S.
+    has_spec s E e S.
   Proof.
     reflexivity.
   Qed.
 
   Definition hoare_judgment_surface
       `{!irisGS Λ Σ}
-      (st : stuckness)
+      (s : stuckness)
       (E : coPset)
       (e : expr Λ)
       (P : iProp Σ)
       (Q : val Λ → iProp Σ) : iProp Σ :=
     JUDGMENT
-      { P } e @ st; E { v, Q v }
+      { P } e @ s; E { v, Q v }
     END.
 
   Definition hoare_judgment_via_dsl
       `{!irisGS Λ Σ}
-      (st : stuckness)
+      (s : stuckness)
       (E : coPset)
       (e : expr Λ)
       (P : iProp Σ)
       (Q : val Λ → iProp Σ) : iProp Σ :=
     JUDGMENT
-      e @ st; E satisfies
+      e @ s; E satisfies
         require P;
         ensure v, Q v
     END.
 
   Lemma hoare_judgment_is_dsl
       `{!irisGS Λ Σ}
-      (st : stuckness)
+      (s : stuckness)
       (E : coPset)
       (e : expr Λ)
       (P : iProp Σ)
       (Q : val Λ → iProp Σ) :
-    hoare_judgment_surface st E e P Q
+    hoare_judgment_surface s E e P Q
     =
-    hoare_judgment_via_dsl st E e P Q.
+    hoare_judgment_via_dsl s E e P Q.
   Proof.
     reflexivity.
   Qed.
@@ -249,58 +249,58 @@ Section spec_judgment_tests.
     Context `{!irisGS Λ Σ}.
 
     Lemma hoare_judgment_iff
-        (st : stuckness)
+        (s : stuckness)
         (E : coPset)
         (e : expr Λ)
         (P : iProp Σ)
         (Q : val Λ → iProp Σ) :
-      hoare_judgment_surface st E e P Q
+      hoare_judgment_surface s E e P Q
       ⊣⊢
-      (P -∗ WP e @ st; E {{ Q }}).
+      (P -∗ WP e @ s; E {{ Q }}).
     Proof.
       unfold hoare_judgment_surface.
-      apply has_spec_require_ensure_iff.
+      apply has_spec_require_ensure.
     Qed.
 
     Definition dependent_judgment_surface
         {X : Type}
-        (st : stuckness)
+        (s : stuckness)
         (E : coPset)
         (e : expr Λ)
         (A : X → iProp Σ)
         (Q : X → val Λ → iProp Σ) : iProp Σ :=
       JUDGMENT
-        e @ st; E satisfies
+        e @ s; E satisfies
           require x : X, A x;
           ensure v, Q x v
       END.
 
     Lemma dependent_judgment_iff
         {X : Type}
-        (st : stuckness)
+        (s : stuckness)
         (E : coPset)
         (e : expr Λ)
         (A : X → iProp Σ)
         (Q : X → val Λ → iProp Σ) :
-      dependent_judgment_surface st E e A Q
+      dependent_judgment_surface s E e A Q
       ⊣⊢
       (∀ x,
          A x -∗
-         WP e @ st; E {{ Q x }}).
+         WP e @ s; E {{ Q x }}).
     Proof.
       unfold dependent_judgment_surface.
-      apply has_spec_dependent_require_ensure_iff.
+      apply has_spec_exists_require_ensure.
     Qed.
 
     Lemma hoare_judgment_apply_smoke
-        (st : stuckness)
+        (s : stuckness)
         (E : coPset)
         (e : expr Λ)
         (P : iProp Σ)
         (Q : val Λ → iProp Σ) :
-      hoare_judgment_surface st E e P Q
+      hoare_judgment_surface s E e P Q
       ⊢
-      P -∗ WP e @ st; E {{ Q }}.
+      P -∗ WP e @ s; E {{ Q }}.
     Proof.
       iIntros "Hspec HP".
       iApply ("Hspec" with "HP").
@@ -308,16 +308,16 @@ Section spec_judgment_tests.
 
     Lemma dependent_judgment_apply_smoke
         {X : Type}
-        (st : stuckness)
+        (s : stuckness)
         (E : coPset)
         (e : expr Λ)
         (A : X → iProp Σ)
         (Q : X → val Λ → iProp Σ) :
-      dependent_judgment_surface st E e A Q
+      dependent_judgment_surface s E e A Q
       ⊢
       (∀ x,
          A x -∗
-         WP e @ st; E {{ Q x }}).
+         WP e @ s; E {{ Q x }}).
     Proof.
       iIntros "Hspec" (x) "HA".
       iApply ("Hspec" $! x with "HA").
@@ -337,16 +337,16 @@ Section spec_tactics_tests.
   Context `{!irisGS Λ Σ}.
 
   Lemma iApplySpec_hoare_judgment_smoke
-      (st : stuckness)
+      (s : stuckness)
       (E : coPset)
       (e : expr Λ)
       (P : iProp Σ)
       (Q : val Λ → iProp Σ) :
     (JUDGMENT
-       { P } e @ st; E { v, Q v }
+       { P } e @ s; E { v, Q v }
      END)
     ⊢
-    P -∗ WP e @ st; E {{ Q }}.
+    P -∗ WP e @ s; E {{ Q }}.
   Proof.
     iIntros "Hspec HP".
     iApplySpec ("Hspec" with "HP").
@@ -354,20 +354,20 @@ Section spec_tactics_tests.
 
   Lemma iApplySpec_dependent_judgment_smoke
       {X : Type}
-      (st : stuckness)
+      (s : stuckness)
       (E : coPset)
       (e : expr Λ)
       (A : X → iProp Σ)
       (Q : X → val Λ → iProp Σ) :
     (JUDGMENT
-       e @ st; E satisfies
+       e @ s; E satisfies
          require x : X, A x;
          ensure v, Q x v
      END)
     ⊢
     (∀ x,
        A x -∗
-       WP e @ st; E {{ Q x }}).
+       WP e @ s; E {{ Q x }}).
   Proof.
     iIntros "Hspec" (x) "HA".
     iApplySpec ("Hspec" $! x with "HA").
@@ -385,15 +385,15 @@ Section spec_tactics_tests.
   Qed.
 
   Lemma iApplySpec_rejects_wrong_expression
-      (st : stuckness)
+      (s : stuckness)
       (E : coPset)
       (e1 e2 : expr Λ)
       (Q : val Λ → iProp Σ) :
-    has_spec st E e1 (spec_ensure Q)
+    has_spec s E e1 (spec_ensure Q)
       ⊢
-    WP e2 @ st; E {{ Q }}
+    WP e2 @ s; E {{ Q }}
       -∗
-    WP e2 @ st; E {{ Q }}.
+    WP e2 @ s; E {{ Q }}.
   Proof.
     iIntros "Hspec Hwp".
 

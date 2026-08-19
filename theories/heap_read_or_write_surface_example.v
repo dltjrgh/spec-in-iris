@@ -22,7 +22,7 @@ Section heap_read_or_write_surface_example.
   Definition heap_read_or_write_spec
       (c : val)
       (l : loc)
-      (new : val) : @spec heap_lang Σ :=
+      (new : val) : spec heap_lang Σ :=
     SPEC
       require b : bool, ⌜c = #b⌝;
       require old : val, l ↦ old;
@@ -37,48 +37,48 @@ Section heap_read_or_write_surface_example.
     END.
 
   Lemma heap_read_or_write_surface_judgment
-      (st : stuckness)
+      (s : stuckness)
       (E : coPset)
       (c : val)
       (l : loc)
       (new : val) :
     ⊢ JUDGMENT
-         heap_read_or_write c l new @ st; E satisfies
+         heap_read_or_write c l new @ s; E satisfies
            use (heap_read_or_write_spec c l new)
        END.
   Proof.
     rewrite /heap_read_or_write_spec.
-    rewrite has_spec_dependent_require_iff.
+    rewrite has_spec_exists_require.
     iIntros (b) "%Hc".
     subst c.
 
-    rewrite has_spec_dependent_require_iff.
+    rewrite has_spec_exists_require.
     iIntros (old) "Hl".
     destruct b.
 
-    - rewrite /spec_if /= has_spec_ensure_iff.
+    - rewrite /spec_if /= has_spec_ensure.
       rewrite /heap_read_or_write.
       wp_if_true.
       iApplySpec
-        (has_spec_heap_store st E l new $! old with "Hl").
+        (has_spec_heap_store s E l new $! old with "Hl").
 
-    - rewrite /spec_if /= has_spec_ensure_iff.
+    - rewrite /spec_if /= has_spec_ensure.
       rewrite /heap_read_or_write.
       wp_if_false.
       iApplySpec
         (has_spec_heap_load
-           st E l (DfracOwn 1) $! old with "Hl").
+           s E l (DfracOwn 1) $! old with "Hl").
   Qed.
 
-  Lemma wp_heap_read_or_write_surface_client
-      (st : stuckness)
+  Lemma wp_heap_read_or_write
+      (s : stuckness)
       (E : coPset)
       (b : bool)
       (l : loc)
       (old new : val) :
     l ↦ old
       ⊢
-    WP heap_read_or_write #b l new @ st; E
+    WP heap_read_or_write #b l new @ s; E
       {{ r,
          if b then
            ⌜r = #()⌝ ∗ l ↦ new
@@ -89,7 +89,7 @@ Section heap_read_or_write_surface_example.
 
     iPoseProof
       (heap_read_or_write_surface_judgment
-         st E (#b) l new $! b with "[]")
+         s E (#b) l new $! b with "[]")
       as "Hspec"; first done.
 
     destruct b.
@@ -99,4 +99,4 @@ Section heap_read_or_write_surface_example.
 End heap_read_or_write_surface_example.
 
 Print Assumptions heap_read_or_write_surface_judgment.
-Print Assumptions wp_heap_read_or_write_surface_client.
+Print Assumptions wp_heap_read_or_write.

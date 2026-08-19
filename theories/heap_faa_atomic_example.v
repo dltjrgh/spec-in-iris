@@ -14,7 +14,7 @@ Section heap_faa_atomic_example.
   Definition heap_faa_atomic_spec
       (E : coPset)
       (l : loc)
-      (k : Z) : @spec heap_lang Σ :=
+      (k : Z) : spec heap_lang Σ :=
     spec_atomic
       (TA := [tele n : Z])
       (TB := [tele])
@@ -37,7 +37,7 @@ Section heap_faa_atomic_example.
             tele_app
               (tele_app #n))).
 
-  Lemma heap_faa_atomic_spec_iff
+  Lemma heap_faa_atomic_spec_unfold
       (E : coPset)
       (l : loc)
       (k : Z) :
@@ -50,7 +50,7 @@ Section heap_faa_atomic_example.
       <<{ l ↦ #(n + k) | RET #n }>>).
   Proof.
     unfold heap_faa_atomic_spec.
-    apply has_spec_atomic_iff.
+    apply has_spec_atomic.
   Qed.
 
   Lemma heap_faa_atomic_judgment
@@ -62,7 +62,7 @@ Section heap_faa_atomic_example.
            use (heap_faa_atomic_spec E l k)
        END.
   Proof.
-    rewrite heap_faa_atomic_spec_iff.
+    rewrite heap_faa_atomic_spec_unfold.
     iIntros (Φ) "AU".
 
     iMod "AU" as (n) "[Hl [_ Hclose]]".
@@ -102,7 +102,7 @@ Section heap_faa_atomic_example.
       iExact "Hl".
   Qed.
 
-  Print Assumptions heap_faa_atomic_spec_iff.
+  Print Assumptions heap_faa_atomic_spec_unfold.
   Print Assumptions heap_faa_atomic_judgment.
   Print Assumptions wp_heap_faa_atomic_client.
 End heap_faa_atomic_example.

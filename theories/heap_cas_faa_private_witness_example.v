@@ -20,7 +20,7 @@ Section heap_cas_faa_private_witness_example.
   Definition heap_cas_faa_alloc_receipt_spec
       (E : coPset)
       (l : loc)
-      (k : Z) : @spec heap_lang Σ :=
+      (k : Z) : spec heap_lang Σ :=
     spec_atomic
       (TA := [tele n : Z])
       (TB := [tele])
@@ -46,7 +46,7 @@ Section heap_cas_faa_private_witness_example.
                  (λ p : loc,
                     #p)))).
 
-  Lemma heap_cas_faa_alloc_receipt_spec_iff
+  Lemma heap_cas_faa_alloc_receipt_spec_unfold
       (E : coPset)
       (l : loc)
       (k : Z) :
@@ -81,11 +81,11 @@ Section heap_cas_faa_private_witness_example.
                     #p)))).
   Proof.
     unfold heap_cas_faa_alloc_receipt_spec.
-    apply has_spec_atomic_iff.
+    apply has_spec_atomic.
   Qed.
 
   Definition heap_alloc_receipt_suffix_spec
-      (v : heap_lang.val) : @spec heap_lang Σ :=
+      (v : heap_lang.val) : spec heap_lang Σ :=
     spec_ensure
       (λ r,
          ∃ p : loc,
@@ -100,7 +100,7 @@ Section heap_cas_faa_private_witness_example.
   Proof.
     rewrite
       /heap_alloc_receipt_suffix_spec
-      has_spec_ensure_iff.
+      has_spec_ensure.
 
     wp_alloc p as "Hp".
 
@@ -112,7 +112,7 @@ Section heap_cas_faa_private_witness_example.
   Definition heap_cas_faa_alloc_receipt_bind_spec
       (E : coPset)
       (l : loc)
-      (k : Z) : @spec heap_lang Σ :=
+      (k : Z) : spec heap_lang Σ :=
     spec_bind
       (heap_faa_atomic_spec E l k)
       heap_alloc_receipt_suffix_spec.
@@ -181,7 +181,7 @@ Section heap_cas_faa_private_witness_example.
     - iIntros (v).
       iApply heap_alloc_receipt_suffix_judgment.
 
-    - iApply (has_spec_refines with "Hbind").
+    - iApply (has_spec_mono with "Hbind").
       apply heap_cas_faa_alloc_receipt_bind_refines.
   Qed.
 
@@ -227,7 +227,7 @@ Section heap_cas_faa_private_witness_example.
     typeclasses eauto.
   Qed.
 
-  Print Assumptions heap_cas_faa_alloc_receipt_spec_iff.
+  Print Assumptions heap_cas_faa_alloc_receipt_spec_unfold.
   Print Assumptions heap_alloc_receipt_suffix_judgment.
   Print Assumptions heap_cas_faa_alloc_receipt_bind_refines.
   Print Assumptions heap_cas_faa_alloc_receipt_judgment.

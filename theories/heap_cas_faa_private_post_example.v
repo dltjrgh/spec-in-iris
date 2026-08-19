@@ -29,7 +29,7 @@ Section heap_cas_faa_private_post_example.
   Definition heap_cas_faa_receipt_atomic_spec
       (E : coPset)
       (l p : loc)
-      (k : Z) : @spec heap_lang Σ :=
+      (k : Z) : spec heap_lang Σ :=
     spec_atomic
       (TA := [tele n : Z])
       (TB := [tele])
@@ -55,7 +55,7 @@ Section heap_cas_faa_private_post_example.
   Definition heap_cas_faa_receipt_spec
       (E : coPset)
       (l p : loc)
-      (k : Z) : @spec heap_lang Σ :=
+      (k : Z) : spec heap_lang Σ :=
     spec_require
       (p ↦ #())
       (heap_cas_faa_receipt_atomic_spec E l p k).
@@ -117,7 +117,7 @@ Section heap_cas_faa_private_post_example.
                  ⌜r = v⌝ ∗
                  p ↦ v))).
   Proof.
-    rewrite has_spec_require_ensure_iff.
+    rewrite has_spec_require_ensure.
     iIntros "Hp".
 
     rewrite /heap_cas_faa_receipt_ctx /=.
@@ -172,7 +172,7 @@ Section heap_cas_faa_private_post_example.
       iApply heap_cas_faa_receipt_suffix.
   Qed.
 
-  Lemma heap_cas_faa_receipt_spec_iff
+  Lemma heap_cas_faa_receipt_spec_unfold
       (E : coPset)
       (l p : loc)
       (k : Z) :
@@ -191,10 +191,10 @@ Section heap_cas_faa_private_post_example.
   Proof.
     rewrite
       /heap_cas_faa_receipt_spec
-      has_spec_require_iff.
+      has_spec_require.
     rewrite
       /heap_cas_faa_receipt_atomic_spec
-      has_spec_atomic_iff.
+      has_spec_atomic.
     done.
   Qed.
 
@@ -220,7 +220,7 @@ Section heap_cas_faa_private_post_example.
               [ lazymatch goal with
                 | |- pure_step ?current ?next =>
                     let current := eval simpl in current in
-                    reshape_expr current ltac:(fun K e' =>
+                    reshape_expr current ltac:(fun k e' =>
                       let e2 := open_constr:(_) in
                       let Hexec := fresh "Hexec" in
                       assert (PureExec True 1 e' e2) as Hexec
@@ -228,7 +228,7 @@ Section heap_cas_faa_private_post_example.
                       exact
                         (relations.nsteps_once_inv _ _
                            (pure_exec_fill
-                              K True 1 e' e2 Hexec I)))
+                              k True 1 e' e2 Hexec I)))
                 end
               | solve_pure_steps () ]
           end ] in
@@ -249,7 +249,7 @@ Section heap_cas_faa_private_post_example.
       (heap_cas_faa_receipt_pure_exec l p k)
       as (n & Hexec).
     iApply
-      (has_spec_pure_exec
+      (has_spec_pure
          NotStuck ⊤
          True n
          (heap_cas_faa_receipt #l #p #k)
@@ -302,7 +302,7 @@ Section heap_cas_faa_private_post_example.
     typeclasses eauto.
   Qed.
 
-  Print Assumptions heap_cas_faa_receipt_spec_iff.
+  Print Assumptions heap_cas_faa_receipt_spec_unfold.
   Print Assumptions heap_cas_faa_receipt_spec_via_bind_refines.
   Print Assumptions heap_cas_faa_receipt_suffix.
   Print Assumptions heap_cas_faa_receipt_body_judgment.

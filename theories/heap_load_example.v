@@ -9,7 +9,7 @@ Section heap_load_example.
 
   Definition heap_load_spec
       (l : loc)
-      (dq : dfrac) : @spec heap_lang Σ :=
+      (dq : dfrac) : spec heap_lang Σ :=
     spec_exists
       (λ v : val,
          spec_require (l ↦{dq} v)
@@ -18,18 +18,18 @@ Section heap_load_example.
                  ⌜w = v⌝ ∗ l ↦{dq} v))).
 
   Lemma has_spec_heap_load
-      (st : stuckness)
+      (s : stuckness)
       (E : coPset)
       (l : loc)
       (dq : dfrac) :
-    ⊢ has_spec st E
+    ⊢ has_spec s E
          (! #l)
          (heap_load_spec l dq).
   Proof.
-    rewrite /heap_load_spec has_spec_exists_iff.
+    rewrite /heap_load_spec has_spec_exists.
     iIntros (v).
 
-    rewrite has_spec_require_ensure_iff.
+    rewrite has_spec_require_ensure.
     iIntros "Hl".
 
     wp_load.
@@ -37,22 +37,22 @@ Section heap_load_example.
     done.
   Qed.
 
-  Lemma wp_heap_load_via_has_spec
-      (st : stuckness)
+  Lemma wp_heap_load
+      (s : stuckness)
       (E : coPset)
       (l : loc)
       (dq : dfrac)
       (v : val) :
     l ↦{dq} v
       ⊢
-    WP ! #l @ st; E
+    WP ! #l @ s; E
       {{ w,
          ⌜w = v⌝ ∗ l ↦{dq} v }}.
   Proof.
     iIntros "Hl".
 
     iPoseProof
-      (has_spec_heap_load st E l dq)
+      (has_spec_heap_load s E l dq)
       as "-#Hload".
 
     iSpecialize ("Hload" $! v).
@@ -60,8 +60,8 @@ Section heap_load_example.
     iExact "Hload".
   Qed.
 
-  Lemma wp_heap_load_frame_via_has_spec
-      (st : stuckness)
+  Lemma wp_heap_load_frame
+      (s : stuckness)
       (E : coPset)
       (l : loc)
       (dq : dfrac)
@@ -69,21 +69,21 @@ Section heap_load_example.
       (R : iProp Σ) :
     l ↦{dq} v ∗ R
       ⊢
-    WP ! #l @ st; E
+    WP ! #l @ s; E
       {{ w,
          (⌜w = v⌝ ∗ l ↦{dq} v) ∗ R }}.
   Proof.
     iIntros "Hpre".
 
     iPoseProof
-      (has_spec_heap_load st E l dq)
+      (has_spec_heap_load s E l dq)
       as "-#Hload".
 
     iSpecialize ("Hload" $! v).
 
     iPoseProof
       (has_spec_require_ensure_frame
-         st E (! #l)
+         s E (! #l)
          (l ↦{dq} v)
          R
          (λ w, ⌜w = v⌝ ∗ l ↦{dq} v)

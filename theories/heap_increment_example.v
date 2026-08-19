@@ -10,7 +10,7 @@ Section heap_increment_example.
 
   Definition heap_add_one_spec
       (l : loc)
-      (w : val) : @spec heap_lang Σ :=
+      (w : val) : spec heap_lang Σ :=
     spec_exists
       (λ n : Z,
          spec_require (⌜w = #n⌝)
@@ -19,25 +19,25 @@ Section heap_increment_example.
               (spec_ret #(n + 1)))).
 
   Lemma has_spec_heap_add_one
-      (st : stuckness)
+      (s : stuckness)
       (E : coPset)
       (l : loc)
       (w : val) :
-    ⊢ has_spec st E
+    ⊢ has_spec s E
          (w + #1)
          (heap_add_one_spec l w).
   Proof.
-    rewrite /heap_add_one_spec has_spec_exists_iff.
+    rewrite /heap_add_one_spec has_spec_exists.
     iIntros (n).
 
-    rewrite has_spec_require_iff.
+    rewrite has_spec_require.
     iIntros "%Hw".
     subst w.
 
     iApply has_spec_frame.
 
     iStopProof.
-    eapply has_spec_pure_to_val.
+    eapply has_spec_pure_ret.
     - typeclasses eauto.
     - done.
   Qed.
@@ -51,23 +51,23 @@ Section heap_increment_example.
     #l <- heap_increment_rhs l.
 
   Definition heap_increment_rhs_spec
-      (l : loc) : @spec heap_lang Σ :=
+      (l : loc) : spec heap_lang Σ :=
     spec_bind
       (heap_load_spec l (DfracOwn 1))
       (λ w, heap_add_one_spec l w).
 
   Lemma has_spec_heap_increment_rhs
-      (st : stuckness)
+      (s : stuckness)
       (E : coPset)
       (l : loc) :
-    ⊢ has_spec st E
+    ⊢ has_spec s E
          (heap_increment_rhs l)
          (heap_increment_rhs_spec l).
   Proof.
     rewrite /heap_increment_rhs /heap_increment_rhs_spec.
 
     change
-      (⊢ has_spec st E
+      (⊢ has_spec s E
            (fill [BinOpLCtx PlusOp #1] (! #l))
            (spec_bind
               (heap_load_spec l (DfracOwn 1))
@@ -76,7 +76,7 @@ Section heap_increment_example.
     iApply
       (has_spec_bind_ctx
          (fill [BinOpLCtx PlusOp #1])
-         st E (! #l)
+         s E (! #l)
          (heap_load_spec l (DfracOwn 1))
          (λ w, heap_add_one_spec l w)).
 
@@ -87,23 +87,23 @@ Section heap_increment_example.
   Qed.
 
   Definition heap_increment_composed_spec
-      (l : loc) : @spec heap_lang Σ :=
+      (l : loc) : spec heap_lang Σ :=
     spec_bind
       (heap_increment_rhs_spec l)
       (λ w, heap_store_spec l w).
 
   Lemma has_spec_heap_increment_composed
-      (st : stuckness)
+      (s : stuckness)
       (E : coPset)
       (l : loc) :
-    ⊢ has_spec st E
+    ⊢ has_spec s E
          (heap_increment l)
          (heap_increment_composed_spec l).
   Proof.
     rewrite /heap_increment /heap_increment_composed_spec.
 
     change
-      (⊢ has_spec st E
+      (⊢ has_spec s E
            (fill [StoreRCtx #l]
              (heap_increment_rhs l))
            (spec_bind
@@ -113,7 +113,7 @@ Section heap_increment_example.
     iApply
       (has_spec_bind_ctx
          (fill [StoreRCtx #l])
-         st E
+         s E
          (heap_increment_rhs l)
          (heap_increment_rhs_spec l)
          (λ w, heap_store_spec l w)).
@@ -125,7 +125,7 @@ Section heap_increment_example.
   Qed.
 
   Definition heap_increment_spec
-      (l : loc) : @spec heap_lang Σ :=
+      (l : loc) : spec heap_lang Σ :=
     spec_exists
       (λ n : Z,
          spec_require (l ↦ #n)
@@ -179,29 +179,29 @@ Section heap_increment_example.
   Qed.
 
   Lemma has_spec_heap_increment
-      (st : stuckness)
+      (s : stuckness)
       (E : coPset)
       (l : loc) :
-    ⊢ has_spec st E
+    ⊢ has_spec s E
          (heap_increment l)
          (heap_increment_spec l).
   Proof.
     iPoseProof
-      (has_spec_heap_increment_composed st E l)
+      (has_spec_heap_increment_composed s E l)
       as "Hcomposed".
 
-    iApply (has_spec_refines with "Hcomposed").
+    iApply (has_spec_mono with "Hcomposed").
     apply heap_increment_composed_refines.
   Qed.
 
-  Lemma wp_heap_increment_via_has_spec
-      (st : stuckness)
+  Lemma wp_heap_increment
+      (s : stuckness)
       (E : coPset)
       (l : loc)
       (n : Z) :
     l ↦ #n
       ⊢
-    WP heap_increment l @ st; E
+    WP heap_increment l @ s; E
       {{ r,
          ⌜r = #()⌝ ∗
          l ↦ #(n + 1) }}.
@@ -209,7 +209,7 @@ Section heap_increment_example.
     iIntros "Hl".
 
     iPoseProof
-      (has_spec_heap_increment st E l)
+      (has_spec_heap_increment s E l)
       as "-#Hinc".
 
     iSpecialize ("Hinc" $! n).

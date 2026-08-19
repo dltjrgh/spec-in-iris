@@ -18,7 +18,7 @@ Section heap_cas_faa_atomic_example.
       then "old"
       else "faa" "l" "k".
 
-  Lemma heap_cas_faa_atomic_spec_iff
+  Lemma heap_cas_faa_atomic_spec_unfold
       (E : coPset)
       (l : loc)
       (k : Z) :
@@ -31,7 +31,7 @@ Section heap_cas_faa_atomic_example.
       <<{ l ↦ #(n + k) | RET #n }>>).
   Proof.
     unfold heap_faa_atomic_spec.
-    apply has_spec_atomic_iff.
+    apply has_spec_atomic.
   Qed.
 
   Lemma heap_cas_faa_atomic_judgment_empty
@@ -42,7 +42,7 @@ Section heap_cas_faa_atomic_example.
            use (heap_faa_atomic_spec ∅ l k)
        END.
   Proof.
-    rewrite heap_cas_faa_atomic_spec_iff.
+    rewrite heap_cas_faa_atomic_spec_unfold.
     iIntros (Φ) "AU".
     rewrite /heap_cas_faa.
     iLöb as "IH".
@@ -121,7 +121,7 @@ Section heap_cas_faa_atomic_example.
       iExact "Hl".
   Qed.
 
-  Print Assumptions heap_cas_faa_atomic_spec_iff.
+  Print Assumptions heap_cas_faa_atomic_spec_unfold.
   Print Assumptions heap_cas_faa_atomic_judgment_empty.
   Print Assumptions heap_cas_faa_atomic_judgment.
   Print Assumptions wp_heap_cas_faa_atomic_client.

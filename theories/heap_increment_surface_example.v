@@ -11,7 +11,7 @@ Section heap_increment_surface_example.
   Context `{!heapGS Σ}.
 
   Definition heap_increment_surface_spec
-      (l : loc) : @spec heap_lang Σ :=
+      (l : loc) : spec heap_lang Σ :=
     SPEC
       require n : Z, l ↦ #n;
       ensure r,
@@ -29,43 +29,43 @@ Section heap_increment_surface_example.
   Qed.
 
   Lemma heap_increment_surface_judgment
-      (st : stuckness)
+      (s : stuckness)
       (E : coPset)
       (l : loc) :
     ⊢ JUDGMENT
-         heap_increment l @ st; E satisfies
+         heap_increment l @ s; E satisfies
            use (heap_increment_surface_spec l)
        END.
   Proof.
     rewrite heap_increment_surface_spec_expands.
-    exact (has_spec_heap_increment st E l).
+    exact (has_spec_heap_increment s E l).
   Qed.
 
   Lemma heap_increment_surface_hoare
-      (st : stuckness)
+      (s : stuckness)
       (E : coPset)
       (l : loc)
       (n : Z) :
     ⊢ JUDGMENT
          { l ↦ #n }
-         heap_increment l @ st; E
+         heap_increment l @ s; E
          { r,
            ⌜r = #()⌝ ∗
            l ↦ #(n + 1) }
        END.
   Proof.
     iApplySpec
-      (heap_increment_surface_judgment st E l $! n).
+      (heap_increment_surface_judgment s E l $! n).
   Qed.
 
-  Lemma wp_heap_increment_surface_client
-      (st : stuckness)
+  Lemma wp_heap_increment_surface
+      (s : stuckness)
       (E : coPset)
       (l : loc)
       (n : Z) :
     l ↦ #n
       ⊢
-    WP heap_increment l @ st; E
+    WP heap_increment l @ s; E
       {{ r,
          ⌜r = #()⌝ ∗
          l ↦ #(n + 1) }}.
@@ -73,11 +73,11 @@ Section heap_increment_surface_example.
     iIntros "Hl".
     iApplySpec
       (heap_increment_surface_hoare
-         st E l n with "Hl").
+         s E l n with "Hl").
   Qed.
 End heap_increment_surface_example.
 
 Print Assumptions heap_increment_surface_spec_expands.
 Print Assumptions heap_increment_surface_judgment.
 Print Assumptions heap_increment_surface_hoare.
-Print Assumptions wp_heap_increment_surface_client.
+Print Assumptions wp_heap_increment_surface.
