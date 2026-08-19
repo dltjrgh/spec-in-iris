@@ -201,58 +201,6 @@ Section spec_monotone.
     destruct b; rewrite /spec_if /=; apply spec_mono; exact HΦΨ.
   Qed.
 
-  Lemma programmed_spec_mono_smoke
-      {X : Type}
-      (A R P_then P_else : X → iProp Σ)
-      (cond : X → bool)
-      (Q_then Q_else : X → val Λ → iProp Σ) :
-    SpecMono
-      (spec_exists
-         (λ x,
-            spec_require (A x)
-              (spec_require (R x)
-                (spec_if (cond x)
-                  (spec_require (P_then x)
-                    (spec_ensure (Q_then x)))
-                  (spec_require (P_else x)
-                    (spec_ensure (Q_else x))))))).
-  Proof.
-    apply spec_exists_spec_mono.
-    intros x.
-    typeclasses eauto.
-  Qed.
-
-  Lemma programmed_spec_post_weaken
-      {X : Type}
-      (A R P_then P_else : X → iProp Σ)
-      (cond : X → bool)
-      (Q_then Q_else : X → val Λ → iProp Σ)
-      (Φ Ψ : val Λ → iProp Σ)
-      (HΦΨ : ∀ v, Φ v ⊢ Ψ v) :
-    spec_exists
-      (λ x,
-         spec_require (A x)
-           (spec_require (R x)
-             (spec_if (cond x)
-               (spec_require (P_then x)
-                 (spec_ensure (Q_then x)))
-               (spec_require (P_else x)
-                 (spec_ensure (Q_else x)))))) Φ
-      ⊢
-    spec_exists
-      (λ x,
-         spec_require (A x)
-           (spec_require (R x)
-             (spec_if (cond x)
-               (spec_require (P_then x)
-                 (spec_ensure (Q_then x)))
-               (spec_require (P_else x)
-                 (spec_ensure (Q_else x)))))) Ψ.
-  Proof.
-    apply spec_mono.
-    exact HΦΨ.
-  Qed.
-
 End spec_monotone.
 Global Hint Mode SpecMono - - ! : typeclass_instances.
 
@@ -426,20 +374,6 @@ Section spec_equivalence.
     iIntros "[HQ HK]".
     iApply ("HK" $! v with "HQ").
   Qed.
-  Lemma programmed_spec_right_unit_smoke
-      {X : Type}
-      (A : X → iProp Σ)
-      (Q : X → val Λ → iProp Σ) :
-    spec_bind
-      (spec_exists
-        (λ x, spec_require (A x) (spec_ensure (Q x))))
-      (λ v, spec_ret v)
-    ≡ spec_exists
-        (λ x, spec_require (A x) (spec_ensure (Q x))).
-  Proof.
-    apply spec_bind_ret_r.
-    typeclasses eauto.
-  Qed.
 End spec_equivalence.
 
 Section spec_frame.
@@ -522,15 +456,6 @@ Section spec_frame_require_ensure.
       iSplitL "HP HR"; first iFrame.
       iIntros (v) "[HQ HR']".
       iApply ("HK" $! v with "HQ HR'").
-  Qed.
-  Lemma spec_frame_mono_smoke
-      (R P : iProp Σ)
-      (Q : val Λ → iProp Σ) :
-    SpecMono
-      (spec_frame R
-        (spec_require P (spec_ensure Q))).
-  Proof.
-    typeclasses eauto.
   Qed.
 End spec_frame_require_ensure.
 

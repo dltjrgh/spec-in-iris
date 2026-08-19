@@ -397,8 +397,3 @@ Section increment.
          s E l n with "Hl").
   Qed.
 End increment.
-
-Print Assumptions heap_increment_surface_spec_expands.
-Print Assumptions heap_increment_surface_judgment.
-Print Assumptions heap_increment_surface_hoare.
-Print Assumptions wp_heap_increment_surface.

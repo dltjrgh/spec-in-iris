@@ -115,11 +115,6 @@ Section spec_atomic.
     exact HE.
   Qed.
 
-  Print Assumptions has_spec_atomic.
-  Print Assumptions spec_atomic_spec_mono.
-  Print Assumptions spec_atomic_mask_mono.
-  Print Assumptions has_spec_atomic_mask_weaken.
-  Print Assumptions atomic_wp_mask_weaken_via_spec.
 End spec_atomic.
 
 Section spec_atomic_bind.
@@ -217,8 +212,6 @@ Section spec_atomic_bind.
     apply spec_bind_atomic_suffix_refines.
   Qed.
 
-  Print Assumptions spec_bind_atomic_suffix_refines.
-  Print Assumptions has_spec_atomic_suffix_ctx.
 End spec_atomic_bind.
 
 Global Typeclasses Opaque spec_atomic.

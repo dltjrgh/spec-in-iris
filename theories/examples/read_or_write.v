@@ -98,6 +98,3 @@ Section read_or_write.
       iExact "Hspec".
   Qed.
 End read_or_write.
-
-Print Assumptions heap_read_or_write_surface_judgment.
-Print Assumptions wp_heap_read_or_write.

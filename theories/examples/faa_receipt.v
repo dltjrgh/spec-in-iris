@@ -226,12 +226,6 @@ Section faa_receipt.
       iFrame.
   Qed.
 
-  Print Assumptions heap_cas_faa_receipt_spec_unfold.
-  Print Assumptions heap_cas_faa_receipt_spec_via_bind_refines.
-  Print Assumptions heap_cas_faa_receipt_suffix.
-  Print Assumptions heap_cas_faa_receipt_body_judgment.
-  Print Assumptions heap_cas_faa_receipt_judgment.
-  Print Assumptions wp_heap_cas_faa_receipt_client.
 
 
   Definition heap_cas_faa_alloc_receipt
@@ -421,9 +415,4 @@ Section faa_receipt.
       done.
   Qed.
 
-  Print Assumptions heap_cas_faa_alloc_receipt_spec_unfold.
-  Print Assumptions heap_alloc_receipt_suffix_judgment.
-  Print Assumptions heap_cas_faa_alloc_receipt_bind_refines.
-  Print Assumptions heap_cas_faa_alloc_receipt_judgment.
-  Print Assumptions wp_heap_cas_faa_alloc_receipt_client.
 End faa_receipt.

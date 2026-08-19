@@ -120,9 +120,6 @@ Section heap_cas_faa_parallel_client.
   Qed.
 End heap_cas_faa_parallel_client.
 
-Print Assumptions shared_counter_alloc.
-Print Assumptions wp_heap_cas_faa_shared.
-Print Assumptions wp_heap_cas_faa_parallel_client.
 
 Definition completed_count (b : bool) : Z :=
   if b then 1 else 0.
@@ -364,8 +361,3 @@ Section heap_cas_faa_counted_client.
     - done.
   Qed.
 End heap_cas_faa_counted_client.
-
-Print Assumptions counted_counter_alloc.
-Print Assumptions wp_heap_cas_faa_counted_left.
-Print Assumptions wp_heap_cas_faa_counted_right.
-Print Assumptions wp_heap_cas_faa_counted_client.

@@ -52,60 +52,6 @@ Section spec_proofmode.
     done.
   Qed.
 
-  Lemma proofmode_apply_dependent_smoke
-      {X : Type}
-      (s : stuckness) (E : coPset)
-      (e : expr Λ)
-      (A : X → iProp Σ)
-      (Q : X → val Λ → iProp Σ) :
-    has_spec s E e
-      (spec_exists
-         (λ x, spec_require (A x) (spec_ensure (Q x))))
-      ⊢
-    (∀ x,
-       A x -∗
-       WP e @ s; E {{ Q x }}).
-  Proof.
-    iIntros "Hspec" (x) "HA".
-    iSpecialize ("Hspec" $! x).
-    iSpecialize ("Hspec" with "HA").
-    iExact "Hspec".
-  Qed.
-
-  Lemma proofmode_apply_if_smoke
-      {X : Type}
-      (s : stuckness) (E : coPset)
-      (e : expr Λ)
-      (A P_then P_else : X → iProp Σ)
-      (cond : X → bool)
-      (Q_then Q_else : X → val Λ → iProp Σ) :
-    has_spec s E e
-      (spec_exists
-         (λ x,
-            spec_require (A x)
-              (spec_if (cond x)
-                (spec_require (P_then x)
-                  (spec_ensure (Q_then x)))
-                (spec_require (P_else x)
-                  (spec_ensure (Q_else x))))))
-      ⊢
-    (∀ x,
-       A x -∗
-       (if cond x
-        then P_then x -∗
-             WP e @ s; E {{ Q_then x }}
-        else P_else x -∗
-             WP e @ s; E {{ Q_else x }}))%I.
-  Proof.
-    iIntros "Hspec" (x) "HA".
-    iSpecialize ("Hspec" $! x).
-    iSpecialize ("Hspec" with "HA").
-
-    iDestruct (has_spec_if with "Hspec") as "Hspec".
-    destruct (cond x); iIntros "HP";
-      iSpecialize ("Hspec" with "HP"); iExact "Hspec".
-  Qed.
-
 End spec_proofmode.
 
 Tactic Notation "iApplySpec" open_constr(lem) :=

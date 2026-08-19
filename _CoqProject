@@ -17,3 +17,6 @@ theories/examples/read_or_write.v
 theories/examples/faa.v
 theories/examples/faa_clients.v
 theories/examples/faa_receipt.v
+theories/tests/dsl.v
+theories/tests/proofmode.v
+theories/tests/assumptions.v

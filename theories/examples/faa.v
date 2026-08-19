@@ -114,9 +114,6 @@ Section faa.
     iApply heap_faa_atomic_judgment.
   Qed.
 
-  Print Assumptions heap_faa_atomic_spec_unfold.
-  Print Assumptions heap_faa_atomic_judgment.
-  Print Assumptions wp_heap_faa_atomic_client.
 
 
   Definition heap_cas_faa : heap_lang.val :=
@@ -201,7 +198,4 @@ Section faa.
     iApply heap_cas_faa_atomic_judgment.
   Qed.
 
-  Print Assumptions heap_cas_faa_atomic_judgment_empty.
-  Print Assumptions heap_cas_faa_atomic_judgment.
-  Print Assumptions wp_heap_cas_faa_atomic_client.
 End faa.
