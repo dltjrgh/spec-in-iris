@@ -1,5 +1,6 @@
 From iris.program_logic Require Import weakestpre.
 From iris.proofmode Require Import proofmode.
+From spec_in_iris.prelude Require Import options.
 
 Section spec_core.
   Context {Λ : language}.

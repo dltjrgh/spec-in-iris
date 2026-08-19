@@ -7,6 +7,7 @@ From spec_in_iris Require Import
   spec_atomic
   spec_judgment
   spec_tactics.
+From spec_in_iris.prelude Require Import options.
 
 Import spec_in_iris.spec_dsl.
 Local Open Scope bi_scope.

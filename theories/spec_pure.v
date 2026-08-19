@@ -4,14 +4,16 @@ From spec_in_iris Require Import
   spec_core
   spec_structural
   spec_algebra.
+From spec_in_iris.prelude Require Import options.
 
 Local Open Scope bi_scope.
 
 Section spec_pure.
   Context {Λ : language}.
-  Context `{!irisGS Λ Σ, !Inhabited (state Λ)}.
+  Context `{!irisGS Λ Σ}.
 
   Lemma has_spec_pure_exec
+      `{!Inhabited (state Λ)}
       (st : stuckness)
       (E : coPset)
       (φ : Prop)
@@ -35,6 +37,7 @@ Section spec_pure.
   Qed.
 
   Lemma has_spec_pure_to_val
+      `{!Inhabited (state Λ)}
       (st : stuckness)
       (E : coPset)
       (φ : Prop)
@@ -55,6 +58,7 @@ Section spec_pure.
   Qed.
 
   Lemma wp_pure_via_has_spec
+      `{!Inhabited (state Λ)}
       (st : stuckness)
       (E : coPset)
       (φ : Prop)

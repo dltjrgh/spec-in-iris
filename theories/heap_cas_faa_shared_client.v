@@ -8,6 +8,7 @@ From spec_in_iris Require Import
   spec_judgment
   spec_tactics
   heap_cas_faa_atomic_example.
+From spec_in_iris.prelude Require Import options.
 
 Import spec_in_iris.spec_dsl.
 Local Open Scope bi_scope.
@@ -89,9 +90,10 @@ Definition heap_cas_faa_parallel_client : heap_lang.val :=
     heap_cas_faa "l" #1.
 
 Section heap_cas_faa_parallel_client.
-  Context `{!heapGS Σ, !spawnG Σ}.
+  Context `{!heapGS Σ}.
 
   Lemma wp_heap_cas_faa_parallel_client
+      `{!spawnG Σ}
       (x : Z) :
     ⊢ WP heap_cas_faa_parallel_client #x
         {{ _, True }}.

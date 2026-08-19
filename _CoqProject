@@ -6,6 +6,7 @@
 -arg -w -arg -redundant-canonical-projection
 -arg -w -arg -notation-incompatible-prefix
 
+theories/prelude/options.v
 theories/spec_core.v
 theories/spec_family.v
 theories/spec_refinement.v

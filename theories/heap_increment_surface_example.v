@@ -5,6 +5,7 @@ From spec_in_iris Require Import
   spec_judgment
   spec_tactics
   heap_increment_example.
+From spec_in_iris.prelude Require Import options.
 
 Import spec_in_iris.spec_dsl.
 

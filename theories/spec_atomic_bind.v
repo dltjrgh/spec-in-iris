@@ -8,6 +8,7 @@ From spec_in_iris Require Import
   spec_refinement
   spec_bind
   spec_atomic.
+From spec_in_iris.prelude Require Import options.
 
 Local Open Scope bi_scope.
 

@@ -2,6 +2,7 @@ From iris.program_logic Require Import weakestpre.
 From iris.proofmode Require Import proofmode.
 From spec_in_iris Require Import
   spec_core spec_family spec_structural spec_branch.
+From spec_in_iris.prelude Require Import options.
 
 Section spec_proofmode.
   Context {Λ : language}.

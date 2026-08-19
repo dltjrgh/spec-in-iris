@@ -6,6 +6,7 @@ From spec_in_iris Require Import
   spec_tactics
   heap_load_example
   heap_store_example.
+From spec_in_iris.prelude Require Import options.
 
 Import spec_in_iris.spec_dsl.
 

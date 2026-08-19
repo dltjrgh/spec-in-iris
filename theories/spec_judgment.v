@@ -6,6 +6,7 @@ From spec_in_iris Require Import
   spec_structural
   spec_proofmode
   spec_dsl.
+From spec_in_iris.prelude Require Import options.
 
 Local Open Scope bi_scope.
 

@@ -3,6 +3,7 @@ From spec_in_iris Require Import
   spec_core spec_family spec_branch.
 From iris.base_logic.lib Require Import iprop.
 From iris.program_logic Require Import language.
+From spec_in_iris.prelude Require Import options.
 
 Section spec_monotone.
   Context {Λ : language} {Σ : gFunctors}.

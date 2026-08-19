@@ -2,6 +2,7 @@ From iris.program_logic Require Import weakestpre.
 From iris.proofmode Require Import proofmode.
 From spec_in_iris Require Import
   spec_core spec_refinement spec_monotone spec_bind.
+From spec_in_iris.prelude Require Import options.
 
 Section spec_equivalence.
   Context {Λ : language} {Σ : gFunctors}.

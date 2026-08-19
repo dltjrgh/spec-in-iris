@@ -5,6 +5,7 @@ From spec_in_iris Require Import
   spec_core
   spec_monotone
   spec_refinement.
+From spec_in_iris.prelude Require Import options.
 
 Local Open Scope bi_scope.
 
