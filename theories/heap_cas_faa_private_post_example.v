@@ -2,22 +2,11 @@ From iris.heap_lang Require Import
   lang proofmode notation.
 From iris.program_logic Require Import atomic.
 From iris.bi Require Import telescopes.
-From spec_in_iris Require Import
-  spec_core
-  spec_atomic
-  spec_refinement
-  spec_bind
-  spec_atomic_bind
-  spec_pure
-  spec_monotone
-  spec_judgment
-  spec_structural
-  spec_tactics
-  heap_faa_atomic_example
-  heap_cas_faa_atomic_example.
+From spec_in_iris.spec Require Import atomic proofmode notation.
+From spec_in_iris Require Import heap_faa_atomic_example heap_cas_faa_atomic_example.
 From spec_in_iris.prelude Require Import options.
 
-Import spec_in_iris.spec_dsl.
+Import spec_in_iris.spec.notation.
 Local Open Scope bi_scope.
 
 Section heap_cas_faa_private_post_example.
@@ -67,7 +56,7 @@ Section heap_cas_faa_private_post_example.
       (E : coPset)
       (l p : loc)
       (k : Z) : @spec heap_lang Σ :=
-    spec_core.require
+    spec_require
       (p ↦ #())
       (heap_cas_faa_receipt_atomic_spec E l p k).
 
@@ -79,9 +68,9 @@ Section heap_cas_faa_private_post_example.
       (spec_bind
          (heap_faa_atomic_spec E l k)
          (λ v,
-            spec_core.require
+            spec_require
               (p ↦ #())
-              (spec_core.ensure
+              (spec_ensure
                 (λ r,
                    ⌜r = v⌝ ∗
                    p ↦ v))))
@@ -121,9 +110,9 @@ Section heap_cas_faa_private_post_example.
       (v : heap_lang.val) :
     ⊢ has_spec NotStuck ⊤
         (heap_cas_faa_receipt_ctx p (of_val v))
-        (spec_core.require
+        (spec_require
            (p ↦ #())
-           (spec_core.ensure
+           (spec_ensure
               (λ r,
                  ⌜r = v⌝ ∗
                  p ↦ v))).
@@ -202,7 +191,7 @@ Section heap_cas_faa_private_post_example.
   Proof.
     rewrite
       /heap_cas_faa_receipt_spec
-      spec_structural.has_spec_require_iff.
+      has_spec_require_iff.
     rewrite
       /heap_cas_faa_receipt_atomic_spec
       has_spec_atomic_iff.

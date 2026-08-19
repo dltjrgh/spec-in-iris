@@ -1,7 +1,7 @@
+(** Proof-mode instances and tactics for first-class specifications. *)
 From iris.program_logic Require Import weakestpre.
 From iris.proofmode Require Import proofmode.
-From spec_in_iris Require Import
-  spec_core spec_family spec_structural spec_branch.
+From spec_in_iris.spec Require Export rules.
 From spec_in_iris.prelude Require Import options.
 
 Section spec_proofmode.
@@ -28,7 +28,7 @@ Section spec_proofmode.
       (P : iProp Σ)
       (S : @spec Λ Σ) :
     IntoWand p false
-      (has_spec st E e (require P S))
+      (has_spec st E e (spec_require P S))
       P
       (has_spec st E e S).
   Proof.
@@ -45,7 +45,7 @@ Section spec_proofmode.
       (e : expr Λ)
       (Q : val Λ → iProp Σ) :
     FromAssumption false
-      (has_spec st E e (ensure Q))
+      (has_spec st E e (spec_ensure Q))
       (WP e @ st; E {{ Q }}).
   Proof.
     rewrite /FromAssumption /= has_spec_ensure_iff.
@@ -60,7 +60,7 @@ Section spec_proofmode.
       (Q : X → val Λ → iProp Σ) :
     has_spec st E e
       (spec_exists
-         (λ x, require (A x) (ensure (Q x))))
+         (λ x, spec_require (A x) (spec_ensure (Q x))))
       ⊢
     (∀ x,
        A x -∗
@@ -82,12 +82,12 @@ Section spec_proofmode.
     has_spec st E e
       (spec_exists
          (λ x,
-            require (A x)
+            spec_require (A x)
               (spec_if (cond x)
-                (require (P_then x)
-                  (ensure (Q_then x)))
-                (require (P_else x)
-                  (ensure (Q_else x))))))
+                (spec_require (P_then x)
+                  (spec_ensure (Q_then x)))
+                (spec_require (P_else x)
+                  (spec_ensure (Q_else x))))))
       ⊢
     (∀ x,
        A x -∗
@@ -114,3 +114,20 @@ Section spec_proofmode.
   Qed.
 
 End spec_proofmode.
+
+Tactic Notation "iApplySpec" open_constr(lem) :=
+  iPoseProofCore lem as false
+    (fun H =>
+       lazymatch iTypeOf H with
+       | Some (_, @has_spec _ _ _ _ _ _ _) =>
+           iApplyHyp H
+       | Some (_, ?P) =>
+           fail 1
+             "iApplySpec: expected a [has_spec] conclusion"
+             "after specialization, but got" P
+       | None =>
+           fail 1
+             "iApplySpec: the proof-mode term did not produce"
+             "an accessible hypothesis"
+       end);
+  iris.proofmode.reduction.pm_prettify.

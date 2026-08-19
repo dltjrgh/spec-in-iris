@@ -1,14 +1,9 @@
 From iris.heap_lang Require Import lang proofmode notation.
-From spec_in_iris Require Import
-  spec_core
-  spec_dsl
-  spec_judgment
-  spec_tactics
-  heap_load_example
-  heap_store_example.
+From spec_in_iris.spec Require Import atomic proofmode notation.
+From spec_in_iris Require Import heap_load_example heap_store_example.
 From spec_in_iris.prelude Require Import options.
 
-Import spec_in_iris.spec_dsl.
+Import spec_in_iris.spec.notation.
 
 Local Open Scope bi_scope.
 
@@ -53,21 +48,21 @@ Section heap_read_or_write_surface_example.
        END.
   Proof.
     rewrite /heap_read_or_write_spec.
-    rewrite spec_structural.has_spec_dependent_require_iff.
+    rewrite has_spec_dependent_require_iff.
     iIntros (b) "%Hc".
     subst c.
 
-    rewrite spec_structural.has_spec_dependent_require_iff.
+    rewrite has_spec_dependent_require_iff.
     iIntros (old) "Hl".
     destruct b.
 
-    - rewrite /spec_branch.spec_if /= spec_structural.has_spec_ensure_iff.
+    - rewrite /spec_if /= has_spec_ensure_iff.
       rewrite /heap_read_or_write.
       wp_if_true.
       iApplySpec
         (has_spec_heap_store st E l new $! old with "Hl").
 
-    - rewrite /spec_branch.spec_if /= spec_structural.has_spec_ensure_iff.
+    - rewrite /spec_if /= has_spec_ensure_iff.
       rewrite /heap_read_or_write.
       wp_if_false.
       iApplySpec

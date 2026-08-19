@@ -1,13 +1,6 @@
 From iris.heap_lang Require Import lang proofmode notation.
-From spec_in_iris Require Import
-  spec_core
-  spec_family
-  spec_monotone
-  spec_refinement
-  spec_proofmode
-  spec_bind
-  heap_load_example
-  heap_store_example.
+From spec_in_iris.spec Require Import atomic proofmode notation.
+From spec_in_iris Require Import heap_load_example heap_store_example.
 From spec_in_iris.prelude Require Import options.
 
 Local Open Scope bi_scope.
@@ -59,8 +52,8 @@ Section heap_load_store_example.
       (l : loc) : @spec heap_lang Σ :=
     spec_exists
       (λ v : val,
-         require (l ↦ v)
-           (ensure
+         spec_require (l ↦ v)
+           (spec_ensure
               (λ r,
                  ⌜r = #()⌝ ∗ l ↦ v))).
 
@@ -78,8 +71,8 @@ Section heap_load_store_example.
       /heap_load_spec
       /heap_store_spec
       /spec_exists
-      /require
-      /ensure /=.
+      /spec_require
+      /spec_ensure /=.
 
     iIntros "Hpublic".
     iDestruct "Hpublic" as (v) "[Hl HΦ]".

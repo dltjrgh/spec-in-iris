@@ -1,10 +1,5 @@
 From iris.heap_lang Require Import lang proofmode notation.
-From spec_in_iris Require Import
-  spec_core
-  spec_family
-  spec_monotone
-  spec_proofmode
-  spec_frame.
+From spec_in_iris.spec Require Import atomic proofmode notation.
 From spec_in_iris.prelude Require Import options.
 
 Local Open Scope bi_scope.
@@ -17,8 +12,8 @@ Section heap_load_example.
       (dq : dfrac) : @spec heap_lang Σ :=
     spec_exists
       (λ v : val,
-         require (l ↦{dq} v)
-           (ensure
+         spec_require (l ↦{dq} v)
+           (spec_ensure
               (λ w,
                  ⌜w = v⌝ ∗ l ↦{dq} v))).
 

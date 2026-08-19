@@ -2,15 +2,11 @@ From iris.base_logic.lib Require Import invariants.
 From iris.heap_lang Require Import
   lang proofmode notation par.
 From iris.program_logic Require Import atomic.
-From spec_in_iris Require Import
-  spec_core
-  spec_atomic
-  spec_judgment
-  spec_tactics
-  heap_cas_faa_atomic_example.
+From spec_in_iris.spec Require Import atomic proofmode notation.
+From spec_in_iris Require Import heap_cas_faa_atomic_example.
 From spec_in_iris.prelude Require Import options.
 
-Import spec_in_iris.spec_dsl.
+Import spec_in_iris.spec.notation.
 Local Open Scope bi_scope.
 
 Section heap_cas_faa_shared_client.
@@ -115,9 +111,9 @@ Section heap_cas_faa_parallel_client.
       as "#Hcall".
 
     wp_smart_apply wp_par.
-    - rewrite spec_structural.has_spec_ensure_iff.
+    - rewrite has_spec_ensure_iff.
       iExact "Hcall".
-    - rewrite spec_structural.has_spec_ensure_iff.
+    - rewrite has_spec_ensure_iff.
       iExact "Hcall".
     - iIntros (v1 v2) "_ !>".
       done.

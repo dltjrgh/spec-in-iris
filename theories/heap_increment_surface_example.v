@@ -1,13 +1,9 @@
 From iris.heap_lang Require Import lang proofmode notation.
-From spec_in_iris Require Import
-  spec_core
-  spec_dsl
-  spec_judgment
-  spec_tactics
-  heap_increment_example.
+From spec_in_iris.spec Require Import atomic proofmode notation.
+From spec_in_iris Require Import heap_increment_example.
 From spec_in_iris.prelude Require Import options.
 
-Import spec_in_iris.spec_dsl.
+Import spec_in_iris.spec.notation.
 
 Local Open Scope bi_scope.
 

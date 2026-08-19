@@ -2,15 +2,11 @@ From iris.base_logic.lib Require Import invariants ghost_var.
 From iris.heap_lang Require Import
   lang proofmode notation par.
 From iris.program_logic Require Import atomic.
-From spec_in_iris Require Import
-  spec_core
-  spec_atomic
-  spec_judgment
-  spec_tactics
-  heap_cas_faa_atomic_example.
+From spec_in_iris.spec Require Import atomic proofmode notation.
+From spec_in_iris Require Import heap_cas_faa_atomic_example.
 From spec_in_iris.prelude Require Import options.
 
-Import spec_in_iris.spec_dsl.
+Import spec_in_iris.spec.notation.
 Local Open Scope bi_scope.
 
 Definition completed_count (b : bool) : Z :=

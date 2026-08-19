@@ -1,16 +1,6 @@
 From iris.heap_lang Require Import lang proofmode notation.
-From spec_in_iris Require Import
-  spec_core
-  spec_family
-  spec_monotone
-  spec_refinement
-  spec_proofmode
-  spec_bind
-  spec_algebra
-  spec_frame
-  spec_pure
-  heap_load_example
-  heap_store_example.
+From spec_in_iris.spec Require Import atomic proofmode notation.
+From spec_in_iris Require Import heap_load_example heap_store_example.
 From spec_in_iris.prelude Require Import options.
 
 Local Open Scope bi_scope.
@@ -23,7 +13,7 @@ Section heap_increment_example.
       (w : val) : @spec heap_lang Σ :=
     spec_exists
       (λ n : Z,
-         require (⌜w = #n⌝)
+         spec_require (⌜w = #n⌝)
            (spec_frame
               (l ↦ #n)
               (spec_ret #(n + 1)))).
@@ -40,7 +30,7 @@ Section heap_increment_example.
     rewrite /heap_add_one_spec has_spec_exists_iff.
     iIntros (n).
 
-    rewrite spec_structural.has_spec_require_iff.
+    rewrite has_spec_require_iff.
     iIntros "%Hw".
     subst w.
 
@@ -138,8 +128,8 @@ Section heap_increment_example.
       (l : loc) : @spec heap_lang Σ :=
     spec_exists
       (λ n : Z,
-         require (l ↦ #n)
-           (ensure
+         spec_require (l ↦ #n)
+           (spec_ensure
               (λ r,
                  ⌜r = #()⌝ ∗
                  l ↦ #(n + 1)))).
@@ -160,8 +150,8 @@ Section heap_increment_example.
       /heap_load_spec
       /heap_store_spec
       /spec_exists
-      /require
-      /ensure
+      /spec_require
+      /spec_ensure
       /spec_frame
       /spec_ret /=.
 

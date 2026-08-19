@@ -7,22 +7,11 @@
 -arg -w -arg -notation-incompatible-prefix
 
 theories/prelude/options.v
-theories/spec_core.v
-theories/spec_family.v
-theories/spec_refinement.v
-theories/spec_structural.v
-theories/spec_branch.v
-theories/spec_monotone.v
-theories/spec_proofmode.v
-theories/spec_dsl.v
-theories/spec_bind.v
-theories/spec_atomic.v
-theories/spec_algebra.v
-theories/spec_pure.v
-theories/spec_frame.v
-theories/spec_judgment.v
-theories/spec_atomic_bind.v
-theories/spec_tactics.v
+theories/spec/spec.v
+theories/spec/rules.v
+theories/spec/atomic.v
+theories/spec/proofmode.v
+theories/spec/notation.v
 theories/heap_load_example.v
 theories/heap_store_example.v
 theories/heap_increment_example.v

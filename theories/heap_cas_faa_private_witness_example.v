@@ -2,20 +2,11 @@ From iris.heap_lang Require Import
   lang proofmode notation.
 From iris.program_logic Require Import atomic.
 From iris.bi Require Import telescopes.
-From spec_in_iris Require Import
-  spec_core
-  spec_atomic
-  spec_refinement
-  spec_bind
-  spec_monotone
-  spec_judgment
-  spec_structural
-  spec_tactics
-  heap_faa_atomic_example
-  heap_cas_faa_atomic_example.
+From spec_in_iris.spec Require Import atomic proofmode notation.
+From spec_in_iris Require Import heap_faa_atomic_example heap_cas_faa_atomic_example.
 From spec_in_iris.prelude Require Import options.
 
-Import spec_in_iris.spec_dsl.
+Import spec_in_iris.spec.notation.
 Local Open Scope bi_scope.
 
 Section heap_cas_faa_private_witness_example.
@@ -95,7 +86,7 @@ Section heap_cas_faa_private_witness_example.
 
   Definition heap_alloc_receipt_suffix_spec
       (v : heap_lang.val) : @spec heap_lang Σ :=
-    spec_core.ensure
+    spec_ensure
       (λ r,
          ∃ p : loc,
            ⌜r = #p⌝ ∗
@@ -109,7 +100,7 @@ Section heap_cas_faa_private_witness_example.
   Proof.
     rewrite
       /heap_alloc_receipt_suffix_spec
-      spec_structural.has_spec_ensure_iff.
+      has_spec_ensure_iff.
 
     wp_alloc p as "Hp".
 
@@ -142,7 +133,7 @@ Section heap_cas_faa_private_witness_example.
       /heap_cas_faa_alloc_receipt_spec
       /spec_bind
       /spec_atomic
-      /spec_core.ensure /=.
+      /spec_ensure /=.
 
     iIntros "HAU".
 

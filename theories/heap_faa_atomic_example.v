@@ -2,14 +2,10 @@ From iris.heap_lang Require Import
   lang proofmode notation.
 From iris.program_logic Require Import atomic.
 From iris.bi Require Import telescopes.
-From spec_in_iris Require Import
-  spec_core
-  spec_atomic
-  spec_judgment
-  spec_tactics.
+From spec_in_iris.spec Require Import atomic proofmode notation.
 From spec_in_iris.prelude Require Import options.
 
-Import spec_in_iris.spec_dsl.
+Import spec_in_iris.spec.notation.
 Local Open Scope bi_scope.
 
 Section heap_faa_atomic_example.
