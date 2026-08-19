@@ -1,75 +1,52 @@
-# The hand-written Makefile is the source of truth for the Rocq project.
-COQMODULE := spec_in_iris
-COQPROJECT := _CoqProject
-COQMAKEFILE := Makefile.coq
-
-# Prefer all Rocq tools from the active opam switch over unrelated tools that
-# happen to occur earlier in PATH. COQBIN can still be overridden explicitly.
-COQBIN ?= $(if $(OPAM_SWITCH_PREFIX),$(OPAM_SWITCH_PREFIX)/bin,)
-
-# Permit local customization.
--include Makefile.local
-
-COQBIN_NORMALIZED := $(patsubst %/,%,$(COQBIN))
-COQBIN_FOR_SUBMAKE := $(if $(COQBIN_NORMALIZED),$(COQBIN_NORMALIZED)/,)
-ROCQ ?= $(if $(COQBIN_NORMALIZED),$(COQBIN_NORMALIZED)/rocq,rocq)
-
-.DEFAULT_GOAL := all
-
-all: $(COQMAKEFILE)
-	+@$(MAKE) --no-print-directory -f $(COQMAKEFILE) \
-		COQBIN="$(COQBIN_FOR_SUBMAKE)" all
+# Default target
+all: Makefile.coq
+	+@$(MAKE) -f Makefile.coq all
 .PHONY: all
 
-# Generate the project description consumed by rocq makefile and editor tools.
-$(COQPROJECT): Makefile
-	@printf '%s\n' \
-		'-Q theories $(COQMODULE)' \
-		'-arg -w -arg -notation-overridden' \
-		'-arg -w -arg -redundant-canonical-projection' \
-		'-arg -w -arg -notation-incompatible-prefix' \
-		'theories' > $@.tmp
-	@mv $@.tmp $@
+# Permit local customization
+-include Makefile.local
 
-project: $(COQPROJECT)
-.PHONY: project
+# Prefer the Rocq tools of the ambient opam switch over unrelated Rocq
+# installations earlier in PATH. Override by setting COQBIN (trailing slash).
+COQBIN ?= $(if $(OPAM_SWITCH_PREFIX),$(OPAM_SWITCH_PREFIX)/bin/,)
+export COQBIN
 
-# Regenerate version-specific build rules whenever the project is built.
-$(COQMAKEFILE): Makefile $(COQPROJECT) FORCE
-	$(ROCQ) makefile -f $(COQPROJECT) -o $(COQMAKEFILE) $(EXTRA_COQFILES)
-
-FORCE:
-.PHONY: FORCE
-
-# Forward targets such as install, html, and individual .vo files.
-%: $(COQMAKEFILE) phony
-	+@$(MAKE) --no-print-directory -f $(COQMAKEFILE) \
-		COQBIN="$(COQBIN_FOR_SUBMAKE)" $@
+# Forward most targets to Makefile.coq (with some trick to make this phony)
+%: Makefile.coq phony
+	+@$(MAKE) -f Makefile.coq $@
 phony: ;
 .PHONY: phony
 
-# Cleaning should not generate project files just to remove them.
-clean:
-	+@if test -f $(COQPROJECT) \
-		&& test -f $(COQMAKEFILE) \
-		&& test -f Makefile.coq.conf; then \
-		$(MAKE) --no-print-directory -f $(COQMAKEFILE) \
-			COQBIN="$(COQBIN_FOR_SUBMAKE)" clean; \
-	fi
-	find theories -type f \( -name "*.d" -o -name "*.vo" -o -name "*.vos" -o -name "*.vok" -o -name "*.vio" -o -name "*.aux" -o -name "*.cache" -o -name "*.glob" \) -print -delete
-	rm -f $(COQPROJECT) $(COQMAKEFILE) Makefile.coq.conf .Makefile.coq.d .lia.cache
+clean: Makefile.coq
+	+@$(MAKE) -f Makefile.coq clean
+	@# Make sure not to enter the `_opam` folder.
+	find theories/ \( -name "*.d" -o -name "*.vo" -o -name "*.vo[sk]" -o -name "*.aux" -o -name "*.cache" -o -name "*.glob" -o -name "*.vio" \) -print -delete || true
+	rm -f Makefile.coq Makefile.coq.conf .Makefile.coq.d .lia.cache builddep/*
 .PHONY: clean
 
-# Install dependencies directly from the local package. Once a lock file
-# exists, use it automatically so repeated setup resolves the same graph.
-LOCKED_OPAMFILES := $(wildcard *.opam.locked)
+# Create Makefile.coq. _CoqProject is tracked and hand-curated.
+Makefile.coq: _CoqProject Makefile
+	"$(COQBIN)rocq" makefile -f _CoqProject -o Makefile.coq $(EXTRA_COQFILES)
 
-builddep:
-	@opam install $(OPAMFLAGS) -y --deps-only \
-		$(if $(LOCKED_OPAMFILES),--locked,) .
+# Install build-dependencies (Actris fake-package pinning: keeps opam holding
+# the constraints so `opam upgrade` cannot break the build)
+OPAMFILES=$(wildcard *.opam)
+BUILDDEPFILES=$(addsuffix -builddep.opam, $(addprefix builddep/,$(basename $(OPAMFILES))))
+
+builddep/%-builddep.opam: %.opam Makefile
+	@echo "# Creating builddep package for $<."
+	@mkdir -p builddep
+	@sed <$< -E 's/^(build|install|remove):.*/\1: []/; s/"(.*)"(.*= *version.*)$$/"\1-builddep"\2/;' >$@
+
+builddep-opamfiles: $(BUILDDEPFILES)
+.PHONY: builddep-opamfiles
+
+builddep: builddep-opamfiles
+	@echo "# Installing builddep packages."
+	@opam install $(OPAMFLAGS) $(BUILDDEPFILES)
 .PHONY: builddep
 
 build-dep: builddep
 .PHONY: build-dep
 
-Makefile Makefile.local $(wildcard *.opam):: ;
+Makefile Makefile.local _CoqProject $(OPAMFILES):: ;

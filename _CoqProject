@@ -1,0 +1,36 @@
+-Q theories spec_in_iris
+# We sometimes want to locally override notation, and there is no good way to do that with scopes.
+-arg -w -arg -notation-overridden
+# Cannot use non-canonical projections as it causes massive unification failures
+# (https://github.com/coq/coq/issues/6294).
+-arg -w -arg -redundant-canonical-projection
+-arg -w -arg -notation-incompatible-prefix
+
+theories/spec_core.v
+theories/spec_family.v
+theories/spec_refinement.v
+theories/spec_structural.v
+theories/spec_branch.v
+theories/spec_monotone.v
+theories/spec_proofmode.v
+theories/spec_dsl.v
+theories/spec_bind.v
+theories/spec_atomic.v
+theories/spec_algebra.v
+theories/spec_pure.v
+theories/spec_frame.v
+theories/spec_judgment.v
+theories/spec_atomic_bind.v
+theories/spec_tactics.v
+theories/heap_load_example.v
+theories/heap_store_example.v
+theories/heap_increment_example.v
+theories/heap_load_store_example.v
+theories/heap_faa_atomic_example.v
+theories/heap_increment_surface_example.v
+theories/heap_read_or_write_surface_example.v
+theories/heap_cas_faa_atomic_example.v
+theories/heap_cas_faa_shared_client.v
+theories/heap_cas_faa_counted_client.v
+theories/heap_cas_faa_private_post_example.v
+theories/heap_cas_faa_private_witness_example.v

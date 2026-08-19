@@ -9,12 +9,12 @@
 .\#*
 *~
 *.bak
-_CoqProject
 Makefile.coq
 Makefile.coq.conf
 .Makefile.coq.d
 .coq-native/
 _opam
+builddep/
 tags
 _build
 public
