@@ -17,10 +17,12 @@ embedding of logically atomic specifications, exercised on HeapLang examples.
 tags: [ "logpath:spec_in_iris" ]
 
 depends: [
-  "rocq-core" {= "9.0.0"}
-  "coq-iris" { (= "dev.2025-07-17.3.adf6beba") | (= "dev") }
-  "coq-iris-heap-lang" { (= "dev.2025-07-17.3.adf6beba") | (= "dev") }
+  "rocq-core" {>= "9.2" & < "9.3~"}
+  "rocq-stdlib" {>= "9.2" & < "9.3~"}
+  "rocq-iris" {>= "4.5" & < "4.6~"}
+  "rocq-iris-heap-lang" {with-test & >= "4.5" & < "4.6~"}
 ]
 
 build: [make "-j%{jobs}%"]
 install: [make "install"]
+run-test: [make "-j%{jobs}%" "check"]

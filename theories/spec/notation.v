@@ -46,7 +46,7 @@ Notation "'if' b 'then' S1 'else' S2" :=
    S2 custom spec at level 90).
 
 Notation "'use' S" := S
-  (in custom spec at level 0,
+  (in custom spec at level 1,
    S constr at level 200).
 
 Declare Custom Entry spec_judgment.
@@ -54,9 +54,12 @@ Declare Custom Entry spec_judgment.
 Notation "'JUDGMENT' j 'END'" := j
   (j custom spec_judgment at level 99).
 
+(* Both rules must share a level so that the LL(1) parser can distinguish an
+   arbitrary expression from the leading [{] of a Hoare judgment. *)
+#[warnings="-level-0-notation-not-closed"]
 Notation "e '@' st ';' E 'satisfies' s" :=
   (has_spec st E e s)
-  (in custom spec_judgment at level 90,
+  (in custom spec_judgment at level 0,
    e constr at level 200,
    st constr at level 200,
    E constr at level 200,
@@ -66,7 +69,7 @@ Notation "'{' P '}' e '@' st ';' E '{' v ',' Q '}'" :=
   (has_spec st E e
      (spec_require P%I
         (spec_ensure (λ v, Q)%I)))
-  (in custom spec_judgment at level 90,
+  (in custom spec_judgment at level 0,
    P constr at level 200,
    e constr at level 200,
    st constr at level 200,

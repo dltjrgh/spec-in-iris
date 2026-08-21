@@ -4,7 +4,6 @@
 # Cannot use non-canonical projections as it causes massive unification failures
 # (https://github.com/coq/coq/issues/6294).
 -arg -w -arg -redundant-canonical-projection
--arg -w -arg -notation-incompatible-prefix
 
 theories/prelude/options.v
 theories/spec/spec.v
@@ -12,11 +11,3 @@ theories/spec/rules.v
 theories/spec/atomic.v
 theories/spec/proofmode.v
 theories/spec/notation.v
-theories/examples/increment.v
-theories/examples/read_or_write.v
-theories/examples/faa.v
-theories/examples/faa_clients.v
-theories/examples/faa_receipt.v
-theories/tests/dsl.v
-theories/tests/proofmode.v
-theories/tests/assumptions.v

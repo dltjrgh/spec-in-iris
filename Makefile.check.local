@@ -1,0 +1,2 @@
+# Reuse the Rocq-project style hook for the full example and test build.
+include Makefile.coq.local

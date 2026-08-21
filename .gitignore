@@ -12,9 +12,11 @@
 Makefile.coq
 Makefile.coq.conf
 .Makefile.coq.d
+Makefile.check
+Makefile.check.conf
+.Makefile.check.d
 .coq-native/
 _opam
-builddep/
 tags
 _build
 public
