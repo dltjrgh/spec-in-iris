@@ -1,0 +1,7 @@
+(env
+ (_
+  (rocq
+   (flags
+    (:standard
+     -w -notation-overridden
+     -w -redundant-canonical-projection)))))

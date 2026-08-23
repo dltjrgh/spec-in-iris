@@ -37,11 +37,11 @@ Section spec_order.
       continuation accepted by [T] is accepted by [S]. *)
   Definition spec_refines (S T : spec Λ Σ) : Prop :=
     ∀ Φ : val Λ → iProp Σ, T Φ ⊢ S Φ.
-  Global Instance spec_sqsubseteq : SqSubsetEq (spec Λ Σ) := spec_refines.
+  Global Instance spec_sqsubseteq_instance : SqSubsetEq (spec Λ Σ) := spec_refines.
 
   Definition spec_equiv (S T : spec Λ Σ) : Prop :=
     S ⊑ T ∧ T ⊑ S.
-  Global Instance spec_equiv_equiv : Equiv (spec Λ Σ) := spec_equiv.
+  Global Instance spec_equiv_instance : Equiv (spec Λ Σ) := spec_equiv.
 
   Global Instance spec_refines_preorder : PreOrder (⊑@{spec Λ Σ}).
   Proof.
@@ -71,7 +71,7 @@ Section spec_combinator_refinement.
   Implicit Types S T U : spec Λ Σ.
   Implicit Types P R : iProp Σ.
   Implicit Types Φ Ψ Q : val Λ → iProp Σ.
-  Global Instance spec_require_mono :
+  Global Instance spec_require_refines :
     Proper (flip (⊢) ==> (⊑) ==> (⊑)) (spec_require (Λ:=Λ) (Σ:=Σ)).
   Proof.
     intros P1 P2 Hpre S T HST Φ.
@@ -84,7 +84,7 @@ Section spec_combinator_refinement.
       iExact "HT".
   Qed.
 
-  Global Instance spec_ensure_mono :
+  Global Instance spec_ensure_refines :
     Proper (pointwise_relation _ (⊢) ==> (⊑)) (spec_ensure (Λ:=Λ) (Σ:=Σ)).
   Proof.
     intros Q Q2 Hpost Φ.
@@ -95,7 +95,7 @@ Section spec_combinator_refinement.
     iExact "HQ".
   Qed.
 
-  Global Instance spec_exists_mono {X : Type} :
+  Global Instance spec_exists_refines {X : Type} :
     Proper (pointwise_relation X (⊑) ==> (⊑)) (spec_exists (Λ:=Λ) (Σ:=Σ) (X:=X)).
   Proof.
     intros S T Hfam Φ.
@@ -117,7 +117,7 @@ Section spec_branch.
       (S_then S_else : spec Λ Σ) : spec Λ Σ :=
     if b then S_then else S_else.
 
-  Global Instance spec_if_mono (b : bool) :
+  Global Instance spec_if_refines (b : bool) :
     Proper ((⊑) ==> (⊑) ==> (⊑)) (spec_if b).
   Proof.
     intros S1 T1 H1 S2 T2 H2.
@@ -151,7 +151,7 @@ Section spec_monotone.
     - iApply (spec_mono (S := S) Ψ Φ HΨΦ).
   Qed.
 
-  Global Instance spec_ensure_spec_mono
+  Global Instance spec_ensure_mono
       (Q : val Λ → iProp Σ) :
     SpecMono (spec_ensure Q).
   Proof.
@@ -162,7 +162,7 @@ Section spec_monotone.
     iApply ("HK" with "HQ").
   Qed.
 
-  Global Instance spec_require_spec_mono
+  Global Instance spec_require_mono
       (P : iProp Σ)
       (S : spec Λ Σ)
       `{!SpecMono S} :
@@ -176,7 +176,7 @@ Section spec_monotone.
     iExact "HS".
   Qed.
 
-  Global Instance spec_exists_spec_mono
+  Global Instance spec_exists_mono
       {X : Type}
       (S : X → spec Λ Σ)
       `{!∀ x, SpecMono (S x)} :
@@ -191,7 +191,7 @@ Section spec_monotone.
     iExact "HS".
   Qed.
 
-  Global Instance spec_if_spec_mono
+  Global Instance spec_if_mono
       (b : bool)
       (S_then S_else : spec Λ Σ)
       `{!SpecMono S_then, !SpecMono S_else} :
@@ -276,7 +276,7 @@ Section spec_bind.
   Qed.
 
 
-  Global Instance spec_bind_mono'
+  Global Instance spec_bind_mono_proper
       (S : spec Λ Σ) `{!SpecMono S} :
     Proper (pointwise_relation _ (⊑) ==> (⊑)) (spec_bind S).
   Proof.
@@ -388,7 +388,7 @@ Section spec_frame.
     Spec (λ Φ,
       (R ∗ S (λ v, (R -∗ Φ v)%I))%I).
 
-  Global Instance spec_frame_spec_mono
+  Global Instance spec_frame_mono
       (R : iProp Σ)
       (S : spec Λ Σ)
       `{!SpecMono S} :
@@ -409,7 +409,7 @@ Section spec_frame.
     - iExact "HS".
   Qed.
 
-  Global Instance spec_frame_mono (R : iProp Σ) :
+  Global Instance spec_frame_refines (R : iProp Σ) :
     Proper ((⊑) ==> (⊑)) (spec_frame R).
   Proof.
     intros S T HST Φ.
@@ -425,9 +425,9 @@ Section spec_frame.
   Proof.
     intros S T [HST HTS].
     split.
-    - apply spec_frame_mono.
+    - apply spec_frame_refines.
       exact HST.
-    - apply spec_frame_mono.
+    - apply spec_frame_refines.
       exact HTS.
   Qed.
 

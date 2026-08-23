@@ -9,17 +9,9 @@
 .\#*
 *~
 *.bak
-Makefile.coq
-Makefile.coq.conf
-.Makefile.coq.d
-Makefile.check
-Makefile.check.conf
-.Makefile.check.d
 .coq-native/
-_opam
-tags
-_build
-public
+_opam/
+_build/
 .DS_Store
 
 # Local agent instructions

@@ -1,0 +1,3 @@
+(rocq.theory
+ (name spec_in_iris.examples)
+ (theories Ltac2 Stdlib iris iris.heap_lang stdpp spec_in_iris))

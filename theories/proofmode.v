@@ -1,7 +1,7 @@
 (** Proof-mode instances and tactics for first-class specifications. *)
 From iris.program_logic Require Import weakestpre.
 From iris.proofmode Require Import proofmode.
-From spec_in_iris.spec Require Export rules.
+From spec_in_iris Require Import has_spec spec.
 From spec_in_iris.prelude Require Import options.
 
 Section spec_proofmode.

@@ -1,0 +1,7 @@
+(include_subdirs qualified)
+
+(rocq.theory
+ (name spec_in_iris)
+ (package rocq-spec-in-iris)
+ (synopsis "First-class continuation-passing specifications for Iris")
+ (theories Ltac2 Stdlib iris stdpp))

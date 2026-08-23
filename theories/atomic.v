@@ -2,7 +2,7 @@
 From iris.program_logic Require Import atomic weakestpre.
 From iris.bi Require Import telescopes.
 From iris.proofmode Require Import proofmode.
-From spec_in_iris.spec Require Export rules.
+From spec_in_iris Require Import has_spec spec.
 From spec_in_iris.prelude Require Import options.
 
 
@@ -40,7 +40,7 @@ Section spec_atomic.
     done.
   Qed.
 
-  Global Instance spec_atomic_spec_mono
+  Global Instance spec_atomic_mono
       (E : coPset)
       (α : TA → iProp Σ)
       (β : TA → TB → iProp Σ)
@@ -95,23 +95,6 @@ Section spec_atomic.
   Proof.
     apply has_spec_mono.
     apply spec_atomic_mask_mono.
-    exact HE.
-  Qed.
-
-  Lemma atomic_wp_mask_weaken_via_spec
-      (e : expr Λ)
-      (E1 E2 : coPset)
-      (α : TA → iProp Σ)
-      (β : TA → TB → iProp Σ)
-      (POST : TA → TB → TP → option (iProp Σ))
-      (f : TA → TB → TP → val Λ)
-      (HE : E1 ⊆ E2) :
-    atomic_wp e E1 α β POST f
-    ⊢
-    atomic_wp e E2 α β POST f.
-  Proof.
-    rewrite -!has_spec_atomic.
-    apply has_spec_atomic_mask_weaken.
     exact HE.
   Qed.
 
