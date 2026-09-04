@@ -1,5 +1,5 @@
 (** Kernel-assumption snapshots for the public API and representative examples. *)
-From spec_in_iris Require Import atomic has_spec spec.
+From spec_in_iris Require Import atomic has_spec persistent spec.
 From spec_in_iris.examples Require Import faa read_or_write.
 From spec_in_iris.tests Require Import proofmode.
 From spec_in_iris.prelude Require Import options.
@@ -12,3 +12,4 @@ Print Assumptions iApplySpec_dependent_smoke.
 Print Assumptions read_or_write_correct.
 Print Assumptions cas_faa_correct.
 Print Assumptions cas_faa_receipt_correct.
+Print Assumptions persistent_has_spec_require_ensure.
