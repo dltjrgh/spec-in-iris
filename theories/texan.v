@@ -1,4 +1,4 @@
-(** Correspondence from Iris internal Texan triples to persistent
+(** Correspondence between Iris internal Texan triples and persistent
     require–ensure specifications. *)
 From iris.program_logic Require Import weakestpre.
 From iris.proofmode Require Import proofmode.
@@ -30,5 +30,37 @@ Section texan.
     iNext.
     iIntros (v) "HQ".
     iExact "HQ".
+  Qed.
+
+  Lemma persistent_has_spec_require_ensure_to_texan_triple
+      s E e P Q
+      (He : TCEq (to_val e) None) :
+    persistent_has_spec s E e
+      (spec_require P (spec_ensure Q))
+    ⊢
+    ({{{ P }}} e @ s; E {{{ v, RET v; Q v }}})%I.
+  Proof.
+    rewrite persistent_has_spec_require_ensure.
+    iIntros "#Hwp".
+    iModIntro.
+    iIntros (Φ) "HP HΦ".
+    iApply (wp_step_fupd s E E e
+      (∀ v, Q v -∗ Φ v)%I with "[$HΦ //]"); first done.
+    iApply (wp_wand with "(Hwp HP)").
+    iIntros (v) "HQ HΦ".
+    iApply ("HΦ" with "HQ").
+  Qed.
+
+  Lemma persistent_has_spec_require_ensure_texan
+      s E e P Q
+      (He : TCEq (to_val e) None) :
+    persistent_has_spec s E e
+      (spec_require P (spec_ensure Q))
+    ⊣⊢
+    ({{{ P }}} e @ s; E {{{ v, RET v; Q v }}})%I.
+  Proof.
+    iSplit.
+    - iApply persistent_has_spec_require_ensure_to_texan_triple.
+    - iApply texan_triple_to_persistent_has_spec_require_ensure.
   Qed.
 End texan.
