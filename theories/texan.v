@@ -64,3 +64,71 @@ Section texan.
     - iApply texan_triple_to_persistent_has_spec_require_ensure.
   Qed.
 End texan.
+
+Section texan_family.
+  Context {Λ : language}.
+  Context `{!irisGS Λ Σ}.
+
+  Lemma texan_triple_family_to_persistent_has_spec_exists_require_ensure
+      {X : Type}
+      (s : stuckness) (E : coPset)
+      (e : expr Λ)
+      (A : X → iProp Σ)
+      (Q : X → val Λ → iProp Σ) :
+    (∀ x : X,
+       ({{{ A x }}} e @ s; E {{{ v, RET v; Q x v }}})%I)%I
+    ⊢
+    persistent_has_spec s E e
+      (spec_exists
+         (λ x, spec_require (A x) (spec_ensure (Q x)))).
+  Proof.
+    rewrite persistent_has_spec_exists.
+    iIntros "H" (x).
+    iApply texan_triple_to_persistent_has_spec_require_ensure.
+    iApply ("H" $! x).
+  Qed.
+
+  Lemma persistent_has_spec_exists_require_ensure_to_texan_triple_family
+      {X : Type}
+      (s : stuckness) (E : coPset)
+      (e : expr Λ)
+      (A : X → iProp Σ)
+      (Q : X → val Λ → iProp Σ)
+      (He : TCEq (to_val e) None) :
+    persistent_has_spec s E e
+      (spec_exists
+         (λ x, spec_require (A x) (spec_ensure (Q x))))
+    ⊢
+    (∀ x : X,
+       ({{{ A x }}} e @ s; E {{{ v, RET v; Q x v }}})%I)%I.
+  Proof.
+    rewrite persistent_has_spec_exists.
+    iIntros "H" (x).
+    iApply
+      (persistent_has_spec_require_ensure_to_texan_triple
+         s E e (A x) (Q x) He).
+    iApply ("H" $! x).
+  Qed.
+
+  Lemma persistent_has_spec_exists_require_ensure_texan_family
+      {X : Type}
+      (s : stuckness) (E : coPset)
+      (e : expr Λ)
+      (A : X → iProp Σ)
+      (Q : X → val Λ → iProp Σ)
+      (He : TCEq (to_val e) None) :
+    persistent_has_spec s E e
+      (spec_exists
+         (λ x, spec_require (A x) (spec_ensure (Q x))))
+    ⊣⊢
+    (∀ x : X,
+       ({{{ A x }}} e @ s; E {{{ v, RET v; Q x v }}})%I)%I.
+  Proof.
+    iSplit.
+    - iApply
+        (persistent_has_spec_exists_require_ensure_to_texan_triple_family
+           s E e A Q He).
+    - iApply
+        texan_triple_family_to_persistent_has_spec_exists_require_ensure.
+  Qed.
+End texan_family.
