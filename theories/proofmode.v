@@ -1,7 +1,7 @@
 (** Proof-mode instances and tactics for first-class specifications. *)
 From iris.program_logic Require Import weakestpre.
 From iris.proofmode Require Import proofmode.
-From spec_in_iris Require Import has_spec persistent spec.
+From spec_in_iris Require Import has_spec persistent spec texan.
 From spec_in_iris.prelude Require Import options.
 
 Section spec_proofmode.
@@ -35,6 +35,20 @@ Section spec_proofmode.
   Proof.
     constructor.
     apply persistent_has_spec_elim.
+  Qed.
+
+  Global Instance into_has_spec_texan
+      s E e P Q :
+    IntoHasSpec
+      (({{{ P }}} e @ s; E {{{ v, RET v; Q v }}})%I)
+      s E e
+      (spec_require P (spec_ensure Q)).
+  Proof.
+    constructor.
+    iIntros "Htexan".
+    iApply persistent_has_spec_elim.
+    iApply texan_triple_to_persistent_has_spec_require_ensure.
+    iExact "Htexan".
   Qed.
 
   Global Instance into_forall_has_spec_exists

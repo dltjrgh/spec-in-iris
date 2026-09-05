@@ -24,6 +24,19 @@ Section apply_spec.
     apply into_has_spec.
   Qed.
 
+  Lemma into_has_spec_texan_smoke
+      (s : stuckness) (E : coPset)
+      (e : expr Λ)
+      (P : iProp Σ)
+      (Q : val Λ → iProp Σ) :
+    ({{{ P }}} e @ s; E {{{ v, RET v; Q v }}})%I
+    ⊢
+    has_spec s E e
+      (spec_require P (spec_ensure Q)).
+  Proof.
+    apply into_has_spec.
+  Qed.
+
   Lemma into_has_spec_raw_resolution_smoke
       (s : stuckness) (E : coPset)
       (e : expr Λ) (S : spec Λ Σ) :
@@ -54,6 +67,33 @@ Section apply_spec.
     split.
     - typeclasses eauto.
     - repeat split; reflexivity.
+  Qed.
+
+  Lemma into_has_spec_texan_resolution_smoke
+      (s : stuckness) (E : coPset)
+      (e : expr Λ)
+      (P : iProp Σ)
+      (Q : val Λ → iProp Σ) :
+    ∃ (s' : stuckness) (E' : coPset)
+        (e' : expr Λ) (S' : spec Λ Σ),
+      IntoHasSpec
+        (({{{ P }}} e @ s; E {{{ v, RET v; Q v }}})%I)
+        s' E' e' S' ∧
+      s' = s ∧
+      E' = E ∧
+      e' = e ∧
+      S' = spec_require P (spec_ensure Q).
+  Proof.
+    do 4 eexists.
+    split.
+    - typeclasses eauto.
+    - lazymatch goal with
+      | |- ?G =>
+          tryif has_evar G
+          then fail 1 "IntoHasSpec left unresolved output evars"
+          else idtac
+      end.
+      repeat split; reflexivity.
   Qed.
 
   Lemma iApplySpec_dependent_smoke
@@ -98,6 +138,42 @@ Section apply_spec.
     iSplitL "HP".
     - iExact "HP".
     - iIntros (v) "HQ".
+      iExact "HQ".
+  Qed.
+
+  Lemma iApplySpec_texan_smoke
+      (s : stuckness) (E : coPset)
+      (e : expr Λ)
+      (P : iProp Σ)
+      (Q : val Λ → iProp Σ) :
+    ({{{ P }}} e @ s; E {{{ v, RET v; Q v }}})%I
+    ⊢ P -∗ WP e @ s; E {{ Q }}.
+  Proof.
+    iIntros "Htexan HP".
+    iApplySpec "Htexan".
+    rewrite /spec_require /spec_ensure /=.
+    iSplitL "HP".
+    - iExact "HP".
+    - iIntros (v) "HQ".
+      iExact "HQ".
+  Qed.
+
+  Lemma iApplySpec_texan_of_val_smoke
+      (s : stuckness) (E : coPset)
+      (v : val Λ)
+      (P : iProp Σ)
+      (Q : val Λ → iProp Σ) :
+    ({{{ P }}}
+       of_val v @ s; E
+     {{{ r, RET r; Q r }}})%I
+    ⊢ P -∗ WP (of_val v) @ s; E {{ Q }}.
+  Proof.
+    iIntros "Htexan HP".
+    iApplySpec "Htexan".
+    rewrite /spec_require /spec_ensure /=.
+    iSplitL "HP".
+    - iExact "HP".
+    - iIntros (r) "HQ".
       iExact "HQ".
   Qed.
 
