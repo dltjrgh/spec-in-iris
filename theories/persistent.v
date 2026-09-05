@@ -104,3 +104,50 @@ Section persistent_has_spec.
     done.
   Qed.
 End persistent_has_spec.
+
+Section persistent_has_spec_family.
+  Context {Λ : language}.
+  Context `{!irisGS Λ Σ}.
+
+  Lemma persistent_has_spec_exists
+      {X : Type}
+      (s : stuckness) (E : coPset)
+      (e : expr Λ)
+      (S : X → spec Λ Σ) :
+    persistent_has_spec s E e (spec_exists S)
+    ⊣⊢
+    (∀ x : X, persistent_has_spec s E e (S x))%I.
+  Proof.
+    rewrite /persistent_has_spec has_spec_exists.
+    iSplit.
+    - iIntros "#H" (x).
+      iModIntro.
+      iApply ("H" $! x).
+    - iIntros "#H".
+      iModIntro.
+      iIntros (x).
+      iApply ("H" $! x).
+  Qed.
+
+  Lemma persistent_has_spec_exists_require_ensure
+      {X : Type}
+      (s : stuckness) (E : coPset)
+      (e : expr Λ)
+      (A : X → iProp Σ)
+      (Q : X → val Λ → iProp Σ) :
+    persistent_has_spec s E e
+      (spec_exists
+         (λ x, spec_require (A x) (spec_ensure (Q x))))
+    ⊣⊢
+    (∀ x : X, □ (A x -∗ WP e @ s; E {{ Q x }}))%I.
+  Proof.
+    rewrite persistent_has_spec_exists.
+    iSplit.
+    - iIntros "H" (x).
+      rewrite -persistent_has_spec_require_ensure.
+      iApply ("H" $! x).
+    - iIntros "H" (x).
+      rewrite persistent_has_spec_require_ensure.
+      iApply ("H" $! x).
+  Qed.
+End persistent_has_spec_family.

@@ -83,3 +83,91 @@ Section persistent_has_spec.
     □ (P -∗ WP e @ s; E {{ Q }}).
   Proof. apply persistent_has_spec_require_ensure. Qed.
 End persistent_has_spec.
+
+Section persistent_has_spec_family_tests.
+  Context {Λ : language}.
+  Context `{!irisGS Λ Σ}.
+
+  Lemma persistent_has_spec_exists_smoke
+      {X : Type}
+      (s : stuckness) (E : coPset)
+      (e : expr Λ)
+      (S : X → spec Λ Σ) :
+    persistent_has_spec s E e (spec_exists S)
+    ⊣⊢
+    (∀ x : X, persistent_has_spec s E e (S x))%I.
+  Proof. apply persistent_has_spec_exists. Qed.
+
+  Lemma persistent_has_spec_exists_require_ensure_smoke
+      {X : Type}
+      (s : stuckness) (E : coPset)
+      (e : expr Λ)
+      (A : X → iProp Σ)
+      (Q : X → val Λ → iProp Σ) :
+    persistent_has_spec s E e
+      (spec_exists
+         (λ x, spec_require (A x) (spec_ensure (Q x))))
+    ⊣⊢
+    (∀ x : X, □ (A x -∗ WP e @ s; E {{ Q x }}))%I.
+  Proof. apply persistent_has_spec_exists_require_ensure. Qed.
+
+  Lemma persistent_dependent_apply_smoke
+      {X : Type}
+      (s : stuckness) (E : coPset)
+      (e : expr Λ)
+      (A : X → iProp Σ)
+      (Q : X → val Λ → iProp Σ) :
+    persistent_has_spec s E e
+      (spec_exists
+         (λ x, spec_require (A x) (spec_ensure (Q x))))
+    ⊢
+    (∀ x : X, A x -∗ WP e @ s; E {{ Q x }})%I.
+  Proof.
+    rewrite persistent_has_spec_exists_require_ensure.
+    iIntros "#H" (x) "HA".
+    iApply ("H" $! x with "HA").
+  Qed.
+
+  Lemma persistent_dependent_residual_smoke
+      {X : Type}
+      (s : stuckness) (E : coPset)
+      (e : expr Λ)
+      (A : X → iProp Σ)
+      (S : X → spec Λ Σ) :
+    persistent_has_spec s E e
+      (spec_exists (λ x, spec_require (A x) (S x)))
+    ⊢
+    (∀ x : X, A x -∗ has_spec s E e (S x))%I.
+  Proof.
+    rewrite persistent_has_spec_exists.
+    iIntros "H" (x) "HA".
+    iDestruct ("H" $! x) as "Hx".
+    iDestruct (persistent_has_spec_elim with "Hx") as "Hraw".
+    iEval (rewrite has_spec_require) in "Hraw".
+    iApply ("Hraw" with "HA").
+  Qed.
+
+  Lemma persistent_dependent_reuse_smoke
+      {X : Type}
+      (s : stuckness) (E : coPset)
+      (e : expr Λ)
+      (A : X → iProp Σ)
+      (Q : X → val Λ → iProp Σ)
+      (x1 x2 : X)
+      (R : iProp Σ) :
+    persistent_has_spec s E e
+      (spec_exists
+         (λ x, spec_require (A x) (spec_ensure (Q x))))
+    ⊢ A x1 -∗ A x2 -∗ R -∗
+      (WP e @ s; E {{ Q x1 }} ∗
+       (WP e @ s; E {{ Q x2 }} ∗ R))%I.
+  Proof.
+    rewrite persistent_has_spec_exists_require_ensure.
+    iIntros "#H H1 H2 HR".
+    iSplitL "H1".
+    - iApply ("H" $! x1 with "H1").
+    - iSplitL "H2".
+      + iApply ("H" $! x2 with "H2").
+      + iExact "HR".
+  Qed.
+End persistent_has_spec_family_tests.
