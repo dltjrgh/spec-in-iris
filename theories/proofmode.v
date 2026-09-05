@@ -1,12 +1,41 @@
 (** Proof-mode instances and tactics for first-class specifications. *)
 From iris.program_logic Require Import weakestpre.
 From iris.proofmode Require Import proofmode.
-From spec_in_iris Require Import has_spec spec.
+From spec_in_iris Require Import has_spec persistent spec.
 From spec_in_iris.prelude Require Import options.
 
 Section spec_proofmode.
   Context {Λ : language}.
   Context `{!irisGS Λ Σ}.
+
+  Class IntoHasSpec
+      (R : iProp Σ)
+      (s : stuckness) (E : coPset)
+      (e : expr Λ) (S : spec Λ Σ) : Prop := {
+    into_has_spec : R ⊢ has_spec s E e S
+  }.
+  Global Hint Mode IntoHasSpec ! - - - -
+    : typeclass_instances.
+
+  Global Instance into_has_spec_raw
+      s E e S :
+    IntoHasSpec
+      (has_spec s E e S)
+      s E e S.
+  Proof.
+    constructor.
+    done.
+  Qed.
+
+  Global Instance into_has_spec_persistent
+      s E e S :
+    IntoHasSpec
+      (persistent_has_spec s E e S)
+      s E e S.
+  Proof.
+    constructor.
+    apply persistent_has_spec_elim.
+  Qed.
 
   Global Instance into_forall_has_spec_exists
       {X : Type}
@@ -54,16 +83,22 @@ Section spec_proofmode.
 
 End spec_proofmode.
 
+Local Ltac iApplySpecViaView H R :=
+  let Hspec := iFresh in
+  tryif iPoseProof
+          (into_has_spec (R := R) with H) as Hspec
+  then iApplyHyp Hspec
+  else fail 1
+         "iApplySpec: no [IntoHasSpec] view for" R.
+
 Tactic Notation "iApplySpec" open_constr(lem) :=
   iPoseProofCore lem as false
     (fun H =>
        lazymatch iTypeOf H with
        | Some (_, @has_spec _ _ _ _ _ _ _) =>
            iApplyHyp H
-       | Some (_, ?P) =>
-           fail 1
-             "iApplySpec: expected a [has_spec] conclusion"
-             "after specialization, but got" P
+       | Some (_, ?R) =>
+           iApplySpecViaView H R
        | None =>
            fail 1
              "iApplySpec: the proof-mode term did not produce"
