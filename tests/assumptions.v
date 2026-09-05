@@ -1,7 +1,7 @@
 (** Kernel-assumption snapshots for the public API and representative examples. *)
 From spec_in_iris Require Import atomic has_spec persistent spec texan.
 From spec_in_iris.examples Require Import faa read_or_write.
-From spec_in_iris.tests Require Import proofmode.
+From spec_in_iris.tests Require Import proofmode persistent.
 From spec_in_iris.prelude Require Import options.
 
 Print Assumptions spec_bind_assoc.
@@ -17,3 +17,7 @@ Print Assumptions texan_triple_to_persistent_has_spec_require_ensure.
 Print Assumptions persistent_has_spec_require_ensure_texan.
 Print Assumptions iApplySpec_persistent_require_ensure_smoke.
 Print Assumptions iApplySpec_texan_smoke.
+Print Assumptions persistent_has_spec_exists.
+Print Assumptions texan_triple_family_to_persistent_has_spec_exists_require_ensure.
+Print Assumptions persistent_has_spec_exists_require_ensure_texan_family.
+Print Assumptions spec_in_iris.tests.persistent.persistent_dependent_reuse_smoke.
