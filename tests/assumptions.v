@@ -15,3 +15,5 @@ Print Assumptions cas_faa_receipt_correct.
 Print Assumptions persistent_has_spec_require_ensure.
 Print Assumptions texan_triple_to_persistent_has_spec_require_ensure.
 Print Assumptions persistent_has_spec_require_ensure_texan.
+Print Assumptions iApplySpec_persistent_require_ensure_smoke.
+Print Assumptions iApplySpec_texan_smoke.
