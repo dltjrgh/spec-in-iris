@@ -96,3 +96,41 @@ Section sequential_client.
          with "Htwice").
   Qed.
 End sequential_client.
+
+Definition heap_counter_step (l : loc) : val :=
+  λ: <>,
+    let: "old" := ! #l in
+    #l <- "old" + #1;;
+    "old".
+
+Section heap_counter.
+  Context `{!heapGS Σ}.
+
+  Lemma heap_counter_step_correct (l : loc) :
+    ⊢ persistent_has_spec NotStuck ⊤
+        ((heap_counter_step l) #())%E
+        (counter_step_spec (λ n : Z, l ↦ #n)).
+  Proof.
+    rewrite /counter_step_spec persistent_has_spec_exists_require_ensure.
+    iIntros (n).
+    iModIntro.
+    iIntros "Hl".
+    rewrite /heap_counter_step.
+    wp_lam.
+    wp_load.
+    wp_let.
+    wp_op.
+    wp_store.
+    iFrame.
+    done.
+  Qed.
+
+  Lemma call_twice_heap_counter_correct (l : loc) :
+    ⊢ persistent_has_spec NotStuck ⊤
+        (call_twice (heap_counter_step l))%E
+        (counter_twice_spec (λ n : Z, l ↦ #n)).
+  Proof.
+    iApply call_twice_correct.
+    iApply heap_counter_step_correct.
+  Qed.
+End heap_counter.

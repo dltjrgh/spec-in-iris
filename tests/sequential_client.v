@@ -103,3 +103,60 @@ Section sequential_client_tests.
     iApplySpec ("Hraw" $! n with "HI").
   Qed.
 End sequential_client_tests.
+
+Section heap_counter_tests.
+  Context `{!heapGS Σ}.
+
+  Lemma heap_counter_step_correct_smoke (l : loc) :
+    ⊢ persistent_has_spec NotStuck ⊤
+        ((heap_counter_step l) #())%E
+        (counter_step_spec (λ n : Z, l ↦ #n)).
+  Proof. apply heap_counter_step_correct. Qed.
+
+  Lemma call_twice_heap_counter_frame_smoke
+      (l k : loc)
+      (n : Z)
+      (w : val) :
+    l ↦ #n ∗ k ↦ w
+    ⊢ WP (call_twice (heap_counter_step l))%E
+        {{ r,
+            ⌜r = (#n, #(n + 1))%V⌝ ∗
+            (l ↦ #(n + 2) ∗ k ↦ w) }}.
+  Proof.
+    iIntros "[Hl Hk]".
+    iPoseProof (call_twice_heap_counter_correct l) as "Htwice".
+    iEval (rewrite /counter_twice_spec
+      persistent_has_spec_exists_require_ensure) in "Htwice".
+    iPoseProof ("Htwice" $! n with "Hl") as "Hwp".
+    iApply (wp_wand with "Hwp").
+    iIntros (r) "[%Hr Hl]".
+    iFrame.
+    done.
+  Qed.
+
+  Lemma call_twice_allocated_smoke (n : Z) :
+    ⊢ WP
+        (let: "l" := ref #n in
+           call_twice
+             (λ: <>,
+                let: "old" := ! "l" in
+                "l" <- "old" + #1;;
+                "old"))%E
+        {{ r,
+            ∃ l : loc,
+              ⌜r = (#n, #(n + 1))%V⌝ ∗
+              l ↦ #(n + 2) }}.
+  Proof.
+    wp_alloc l as "Hl".
+    wp_let.
+    wp_closure.
+    iPoseProof (call_twice_heap_counter_correct l) as "Htwice".
+    iEval (rewrite /counter_twice_spec
+      persistent_has_spec_exists_require_ensure) in "Htwice".
+    iPoseProof ("Htwice" $! n with "Hl") as "Hwp".
+    iApply (wp_wand with "Hwp").
+    iIntros (r) "HQ".
+    iExists l.
+    iExact "HQ".
+  Qed.
+End heap_counter_tests.
