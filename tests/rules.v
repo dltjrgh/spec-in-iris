@@ -15,10 +15,9 @@ Section algebra.
   Proof. apply spec_bind_ret_l. Qed.
 
   Lemma spec_bind_ret_r_smoke
-      (S : spec Λ Σ)
-      `{!SpecMono S} :
+      (S : spec Λ Σ) :
     spec_bind S (λ v, spec_ret v) ≡ S.
-  Proof. apply spec_bind_ret_r; typeclasses eauto. Qed.
+  Proof. apply spec_bind_ret_r. Qed.
 
   Lemma spec_bind_assoc_smoke
       (S : spec Λ Σ)

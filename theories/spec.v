@@ -330,6 +330,8 @@ Section spec_equivalence.
     apply HΦΨ.
   Qed.
 
+  (** The unit laws and associativity use only conversion, without
+      postcondition monotonicity. *)
   Lemma spec_bind_ret_l
       (v : val Λ)
       (k : val Λ → spec Λ Σ) :
@@ -341,16 +343,12 @@ Section spec_equivalence.
   Qed.
 
   Lemma spec_bind_ret_r
-      (S : spec Λ Σ)
-      `{!SpecMono S} :
+      (S : spec Λ Σ) :
     spec_bind S (λ v, spec_ret v) ≡ S.
   Proof.
     split; intros Φ;
-      rewrite /spec_bind /spec_ret /=.
-    - apply spec_mono.
-      intros v; done.
-    - apply spec_mono.
-      intros v; done.
+      rewrite /spec_bind /spec_ret /=;
+      done.
   Qed.
 
   Lemma spec_bind_assoc
