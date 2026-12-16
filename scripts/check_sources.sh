@@ -1,12 +1,18 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-mapfile -t sources < <(
+cd "$(dirname "$0")/.."
+
+sources="$(
   find theories examples tests -type f -name '*.v' -print | LC_ALL=C sort
-)
+)"
+if [[ -z "$sources" ]]; then
+  printf 'ERROR: no source files found.\n' >&2
+  exit 1
+fi
 
 status=0
-for source in "${sources[@]}"; do
+while IFS= read -r source; do
   if grep -nH -E \
       '(^|[^[:alnum:]_])(Admitted|admit|Abort|give_up)([^[:alnum:]_]|$)' \
       "$source"; then
@@ -24,7 +30,7 @@ for source in "${sources[@]}"; do
     printf 'ERROR: %s does not import project options.\n' "$source" >&2
     status=1
   fi
-done
+done <<< "$sources"
 
 if (( status != 0 )); then
   printf 'ERROR: project source policy check failed.\n' >&2
