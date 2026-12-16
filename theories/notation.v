@@ -2,11 +2,9 @@
 
 The reserved keywords are [SPEC], [END], [JUDGMENT], [require], [ensure],
 [use], and [satisfies]. *)
-From iris.program_logic Require Import weakestpre.
 From iris.proofmode Require Import proofmode.
 From spec_in_iris Require Import has_spec spec.
 From spec_in_iris.prelude Require Import options.
-
 
 Declare Custom Entry spec.
 
@@ -22,9 +20,7 @@ Notation "'require' P ';' S" :=
    right associativity).
 
 Notation "'require' x ':' X ',' P ';' S" :=
-  (spec_exists
-     (λ x : X,
-        spec_require P%I S))
+  (spec_exists (λ x : X, spec_require P%I S))
   (in custom spec at level 90,
    x constr at level 99 as name,
    X constr at level 200,
@@ -66,9 +62,7 @@ Notation "e '@' st ';' E 'satisfies' s" :=
    s custom spec at level 99).
 
 Notation "'{' P '}' e '@' st ';' E '{' v ',' Q '}'" :=
-  (has_spec st E e
-     (spec_require P%I
-        (spec_ensure (λ v, Q)%I)))
+  (has_spec st E e (spec_require P%I (spec_ensure (λ v, Q)%I)))
   (in custom spec_judgment at level 0,
    P constr at level 200,
    e constr at level 200,
