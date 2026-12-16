@@ -13,11 +13,19 @@ Definition has_spec s E e S : iProp Σ :=
   (∀ Φ : val Λ → iProp Σ, S Φ -∗ WP e @ s; E {{ Φ }})%I.
 ```
 
-Ordinary Iris triples are recovered as:
+Ordinary triples (`P -∗ WP e @ s; E {{ Q }}`) are recovered as `require P; ensure v, Q v`.
+Specifications can also bind values and branch, as in a conditional read-or-write
+([`examples/read_or_write.v`](examples/read_or_write.v)):
 
 ```coq
-has_spec s E e (spec_require P (spec_ensure Q))
-  ⊣⊢ (P -∗ WP e @ s; E {{ Q }}).
+SPEC
+  require b : bool, ⌜c = #b⌝;
+  require old : val, l ↦ old;
+  if b then
+    ensure r, ⌜r = #()⌝ ∗ l ↦ new
+  else
+    ensure r, ⌜r = old⌝ ∗ l ↦ old
+END
 ```
 
 ## Build
