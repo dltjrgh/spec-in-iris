@@ -32,7 +32,8 @@ Section faa.
       (tele_app (λ n : Z, tele_app (tele_app (Some (p ↦ #n)%I))))
       (tele_app (λ n : Z, tele_app (tele_app #n))).
 
-  Definition faa_receipt_spec (E : coPset) (l p : loc) (k : Z) : spec heap_lang Σ :=
+  Definition faa_receipt_spec (E : coPset) (l p : loc) (k : Z) :
+      spec heap_lang Σ :=
     spec_require (p ↦ #())%I (faa_receipt_atomic_spec E l p k).
 
   Local Lemma faa_receipt_suffix (p : loc) (v : heap_lang.val) :
@@ -65,61 +66,42 @@ Section faa.
       then "old"
       else "faa" "l" "k".
 
-  Local Lemma cas_faa_correct_empty
-      (l : loc)
-      (k : Z) :
+  Local Lemma cas_faa_correct_empty (l : loc) (k : Z) :
     ⊢ JUDGMENT
          cas_faa #l #k @ NotStuck; ⊤ satisfies
            use (faa_spec ∅ l k)
        END.
   Proof.
-    unfold faa_spec, faa_pre, faa_post.
-    rewrite has_spec_atomic.
-    iIntros (Φ) "AU".
-    rewrite /cas_faa.
-    iLöb as "IH".
-
+    rewrite /faa_spec /faa_pre /faa_post has_spec_atomic.
+    iIntros (Φ) "AU". rewrite /cas_faa. iLöb as "IH".
     wp_pures.
-
     wp_bind (! _)%E.
     iMod "AU" as (n) "[Hl [Habort _]]".
     wp_load.
-    iMod ("Habort" with "Hl") as "AU".
-    iModIntro.
+    iMod ("Habort" with "Hl") as "AU". iModIntro.
     wp_pures.
-
     wp_bind (CmpXchg _ _ _)%E.
     iMod "AU" as (m) "[Hl Hclose]".
-
     destruct (decide (#n = #m)) as [[= ->]|Hneq].
     - wp_cmpxchg_suc.
       iDestruct "Hclose" as "[_ Hcommit]".
-      iMod ("Hcommit" with "Hl") as "HΦ".
-      iModIntro.
-      wp_pures.
-      iExact "HΦ".
+      iMod ("Hcommit" with "Hl") as "HΦ". iModIntro.
+      wp_pures. iExact "HΦ".
     - wp_cmpxchg_fail.
       iDestruct "Hclose" as "[Habort _]".
-      iMod ("Habort" with "Hl") as "AU".
-      iModIntro.
-      wp_pure.
-      wp_pure.
-      iApply ("IH" with "AU").
+      iMod ("Habort" with "Hl") as "AU". iModIntro.
+      wp_pure. wp_pure. iApply ("IH" with "AU").
   Qed.
 
-  Lemma cas_faa_correct
-      (E : coPset)
-      (l : loc)
-      (k : Z) :
+  Lemma cas_faa_correct (E : coPset) (l : loc) (k : Z) :
     ⊢ JUDGMENT
          cas_faa #l #k @ NotStuck; ⊤ satisfies
            use (faa_spec E l k)
        END.
   Proof.
-    unfold faa_spec.
-    iApply (has_spec_atomic_mask_weaken (cas_faa #l #k) ∅ E).
-    - set_solver.
-    - iApply cas_faa_correct_empty.
+    rewrite /faa_spec.
+    iApply (has_spec_atomic_mask_weaken (cas_faa #l #k) ∅ E); first set_solver.
+    iApply cas_faa_correct_empty.
   Qed.
 
   Definition cas_faa_receipt : heap_lang.val :=
@@ -138,9 +120,4 @@ Section faa.
     iApply (faa_receipt_correct (cas_faa #l #k) E l p k with "[] Hspec").
     iApply cas_faa_correct.
   Qed.
-
-  (** Retain the original names for clients of the concrete example. *)
-  Definition cas_faa_receipt_ctx := faa_receipt_ctx.
-  Definition cas_faa_receipt_atomic_spec := faa_receipt_atomic_spec.
-  Definition cas_faa_receipt_spec := faa_receipt_spec.
 End faa.
